@@ -1,32 +1,49 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">
-            {{ __('Settings') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Password reset') }}</h3>
-                <p class="mt-1 text-sm text-gray-600">
-                    A password reset link will be sent to {{ $user->email }}.
-                </p>
-
-                @if (session('success'))
-                    <p class="mt-4 text-sm text-green-700">{{ session('success') }}</p>
-                @endif
-
-                @if (session('error'))
-                    <p class="mt-4 text-sm text-red-700">{{ session('error') }}</p>
-                @endif
-
-                <form method="POST" action="{{ route('settings.send-reset-link') }}" class="mt-6">
-                    @csrf
-
-                    <x-primary-button>{{ __('Send password reset link') }}</x-primary-button>
-                </form>
-            </section>
+    <x-slot:title>Account settings</x-slot:title>
+    <header class="page-head">
+        <div>
+            <h1>Account settings</h1>
+            <p class="lead">{{ $user->name }} · {{ $user->program }} · Year {{ $user->year_level }}</p>
         </div>
+    </header>
+    <div class="stack">
+        <section class="panel stack">
+            <h2>Change password</h2>
+            <form method="POST" action="{{ route('password.update') }}" class="stack">
+                @csrf
+                @method('PUT')
+                <div class="field">
+                    <label for="current_password">Current password</label>
+                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" required
+                           @error('current_password', 'updatePassword') aria-invalid="true" aria-describedby="current-password-error" @enderror>
+                    @error('current_password', 'updatePassword')
+                        <p class="inbox-error" id="current-password-error">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="fields">
+                    <div class="field">
+                        <label for="password">New password</label>
+                        <input type="password" id="password" name="password" autocomplete="new-password" required
+                               @error('password', 'updatePassword') aria-invalid="true" aria-describedby="new-password-error" @enderror>
+                        @error('password', 'updatePassword')
+                            <p class="inbox-error" id="new-password-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <label class="field">
+                        Confirm new password
+                        <input type="password" name="password_confirmation" autocomplete="new-password" required>
+                    </label>
+                </div>
+                <div><button class="btn" type="submit">Save password</button></div>
+            </form>
+        </section>
+        <section class="panel stack">
+            <h2>Email a reset link</h2>
+            <p class="muted">Send a password reset link to <strong>{{ $user->email }}</strong>.</p>
+            <form method="POST" action="{{ route('settings.send-reset-link') }}">
+                @csrf
+                <button class="btn secondary" type="submit">Send reset link</button>
+            </form>
+        </section>
     </div>
 </x-app-layout>

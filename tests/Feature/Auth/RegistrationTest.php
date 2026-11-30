@@ -14,6 +14,9 @@ class RegistrationTest extends TestCase
         $response = $this->get('/register');
 
         $response->assertStatus(200);
+        foreach (['name', 'email', 'student_id', 'program', 'year_level', 'password', 'password_confirmation'] as $field) {
+            $response->assertSee('name="'.$field.'"', false);
+        }
     }
 
     public function test_new_users_can_register(): void
@@ -21,11 +24,27 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'student_id' => '2024-00001-CL-0',
+            'program' => 'BSIT',
+            'year_level' => 1,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('verification.pending'));
+        $this->get(route('verification.pending'))->assertOk();
+        $check = route('verification.pending', ['check' => 1]);
+        $this->get($check)->assertOk()->assertSee('Still awaiting approval')->assertSee('<dialog open', false);
+        auth()->user()->update(['status' => 'active']);
+        $this->followingRedirects()->get($check)->assertOk()->assertSee('Survey feed');
+    }
+
+    public function test_admin_overview_links_to_student_verification(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'super_admin', 'program' => 'ADMIN', 'status' => 'active']);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Campus administration')
+            ->assertSee('Review registrations')->assertSee('Wallet ledger');
+        $this->get(\App\Filament\Resources\PendingUserResource::getUrl(panel: 'admin'))->assertOk();
     }
 }

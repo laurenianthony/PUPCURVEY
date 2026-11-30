@@ -1,0 +1,52 @@
+.inbox-split {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .6rem 1.25rem;
+    flex-wrap: wrap;
+}
+.inbox-split > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.inbox-back { display: inline-block; margin-bottom: 1rem; }
+.inbox-actions { flex-wrap: wrap; gap: 1rem; }
+.inbox-link {
+    color: #800000;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+.inbox-link:hover { color: #501118; }
+.inbox-state, .inbox-amount { white-space: nowrap; }
+.inbox-state[data-state="Open"] { color: #24513b; background: #e4f3e8; }
+.inbox-state[data-state="Pending review"] { color: #674608; background: #fcf1cd; }
+.inbox-state[data-state="Rejected"] { color: #781927; background: #fce9eb; }
+.panel.inbox-empty { text-align: center; padding-block: 2.8rem; }
+.inbox-empty p { margin-top: .5rem; }
+.inbox-note { padding: .8rem 1rem; background: #fff3ef; border-radius: .5rem; }
+.panel.inbox-balance {
+    background: #640c22;
+    background-image: linear-gradient(110deg, #560d1d, #861e36);
+    color: #fff9ec;
+    border-color: var(--student-card-border);
+}
+.inbox-balance h2 { font-size: 1rem; color: inherit; }
+.inbox-balance p { margin-top: .4rem; color: #ffe8b2; }
+.inbox-balance strong { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.15; }
+.inbox-list > * { padding: .85rem 0; border-top: 1px solid #e5dde0; }
+.inbox-list > :last-child { padding-bottom: 0; }
+.inbox-list dd, .inbox-grid-answers dd { overflow-wrap: anywhere; }
+.inbox-list .meta { margin-top: .2rem; }
+.inbox-grid-answers, .inbox-list dt + dd { margin-top: .3rem; }
+.inbox-grid-answers > div { display: grid; gap: .35rem; grid-template-columns: minmax(6rem, 1fr) 2fr; }
+.inbox-answer-list { padding-left: 1.2rem; list-style: disc; }
+.inbox-prose { white-space: pre-line; overflow-wrap: anywhere; }
+.inbox-response summary { cursor: pointer; }
+.inbox-response summary .meta { margin-top: .3rem; display: block; }
+.inbox-response[open] summary { margin-bottom: 1rem; }
+.inbox-table-wrap { max-width: 100%; overflow-x: auto; }
+.inbox-table { min-width: 100%; border-collapse: collapse; font-size: .95rem; }
+.inbox-table :is(th, td) { text-align: start; padding: .55rem .85rem; border-bottom: 1px solid #e5dde0; }
+.inbox-table thead { background: #f8f3ef; }
+.inbox-error { color: #8a1930; font-size: .875rem; }

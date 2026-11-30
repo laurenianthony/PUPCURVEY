@@ -1,0 +1,22 @@
+:root {
+    --maroon: #800000;
+    --card-border: rgb(128 0 0 / 45%);
+    --wine: #630d1a;
+    --gold: #d4af37;
+    --ink: #241e22;
+    --muted: #675e62;
+    --line: #e0dadd;
+    --paper: #fff;
+    --canvas: #f6f5f4;
+    --student-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --account-art: radial-gradient(ellipse at 6% 2%, #b34350 0, transparent 48%), radial-gradient(ellipse at 98% 105%, #e0a75d 0, transparent 49%), linear-gradient(125deg, #731830 5%, #421027 52%, #85283c 84%, #a85f4d);
+    --account-glass: linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(255 241 239 / 75%) 76%, rgb(255 239 219 / 81%));
+}
+.brand, .brand-mark { display: inline-flex; align-items: center; }
+.brand { gap: .56rem; font-size: 1.45rem; font-weight: 750; line-height: 1; letter-spacing: -.055em; }
+.brand-ending { font-weight: 570; }
+.brand-mark { gap: 2px; height: 1.45rem; color: var(--gold); }
+.brand-mark i { width: 4px; height: 42%; background: currentColor; border-radius: 3px; transform: skew(-10deg); }
+.brand-mark i:nth-child(2) { height: 85%; }
+.brand-mark i:nth-child(3) { height: 100%; }
+.brand-mark i:nth-child(4) { height: 55%; }

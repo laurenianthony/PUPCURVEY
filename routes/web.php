@@ -11,8 +11,14 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
-    Route::view('/verification-pending', 'auth.pending')
-        ->name('verification.pending');
+    Route::get('/verification-pending', function (\Illuminate\Http\Request $request) {
+        if ($request->user()->status !== 'pending') {
+            return redirect()->route('dashboard');
+        }
+
+        return response()->view('auth.pending', ['checked' => $request->boolean('check')])
+            ->header('Cache-Control', 'no-store');
+    })->middleware('active.student')->name('verification.pending');
 });
 
 Route::middleware(['auth', 'active.student'])->group(function () {
