@@ -1,0 +1,77 @@
+@import "./brand.css";
+
+.fi-body {
+    --card-hover: var(--maroon);
+    font-family: var(--student-font);
+    background: var(--canvas);
+    color: var(--ink);
+}
+.dark .fi-body {
+    --card-border: #92555d;
+    --card-hover: #bf7781;
+    --canvas: #221e21;
+    --paper: #302a2e;
+    --line: #56494e;
+    --ink: #fff5f4;
+    --muted: #d8c9cf;
+}
+.fi-body .fi-sidebar-header, .fi-body .fi-topbar > nav {
+    color: white;
+    background: var(--maroon);
+    border-bottom: 3px solid var(--gold);
+    box-shadow: none;
+}
+.fi-topbar-open-sidebar-btn svg, .fi-topbar-close-sidebar-btn svg { color: white; }
+.admin-mobile-brand { color: white; }
+@media (min-width: 1024px) { .admin-mobile-brand { display: none; } }
+.admin-brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; }
+.fi-sidebar-header .fi-logo, .fi-topbar .fi-logo { color: white; }
+.admin-brand-label {
+    border-inline-start: 1px solid currentColor;
+    padding-inline-start: .75rem;
+    font-size: .88rem;
+    line-height: 1.25;
+    font-weight: 600;
+}
+.fi-body .fi-sidebar-nav { background: var(--paper); }
+.fi-sidebar-item-active .fi-sidebar-item-button { background: #f8eaea; box-shadow: inset 3px 0 var(--gold); }
+.fi-sidebar-item-active :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) { color: var(--maroon); }
+.fi-body .fi-header-heading { color: var(--ink); font-size: clamp(2rem, 4vw, 2.95rem); letter-spacing: -.048em; }
+.fi-body :is(.fi-ta-ctn, .fi-section, .fi-wi-stats-overview-stat), .campus-review, .campus-tools a {
+    border: 1px solid var(--card-border);
+    border-radius: .9rem;
+    background: var(--paper);
+    box-shadow: none;
+}
+.fi-body .fi-input-wrp, .fi-body .fi-btn { border-radius: .55rem; }
+.fi-body .fi-input-wrp:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fi-body .fi-btn.fi-color-primary { background: var(--maroon); color: white; }
+.fi-body .fi-btn.fi-color-primary:hover { background: var(--wine); }
+.campus-review, .campus-tools a { padding: clamp(1.15rem, 3.3vw, 1.9rem); }
+.campus-review { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.campus-review h2, .campus-tools strong { color: var(--ink); font-size: 1.45rem; font-weight: 700; letter-spacing: -.025em; }
+.campus-review p, .campus-tools span { color: var(--muted); margin-top: .35rem; }
+.campus-review a { padding: .65rem 1.05rem; border-radius: .55rem; background: var(--gold); color: #35250a; font-weight: 650; }
+.campus-review a:hover { background: #e2bf50; }
+.campus-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.campus-tools a { display: grid; align-content: start; }
+.campus-tools a:hover, .fi-body a.fi-wi-stats-overview-stat:hover { border-color: var(--card-hover); box-shadow: 0 3px 10px #4612200d; }
+.campus-review a:focus-visible, .campus-tools a:focus-visible { outline: 3px solid #926e10; outline-offset: 3px; }
+.fi-body .fi-simple-layout { background: var(--account-art); }
+.fi-body .fi-simple-main {
+    width: min(29rem, calc(100% - 2rem));
+    padding: clamp(1.45rem, 4vw, 2.55rem);
+    border: 1px solid var(--card-border);
+    border-radius: 1.4rem;
+    background: #fff9f8;
+    box-shadow: 0 1.4rem 4.5rem #1f051459;
+}
+.fi-simple-header .fi-simple-header-heading { font-family: Georgia, Cambria, serif; font-size: clamp(2.15rem, 5vw, 3.05rem); letter-spacing: -.055em; }
+@supports (backdrop-filter: blur(1px)) {
+    .fi-body .fi-simple-main { background: var(--account-glass); backdrop-filter: blur(22px) saturate(1.18); }
+}
+.dark .fi-body .fi-simple-main { background: #302a2ef2; }
+@media (prefers-reduced-transparency: reduce) {
+    .fi-body .fi-simple-main { background: #fff9f8; backdrop-filter: none; }
+    .dark .fi-body .fi-simple-main { background: var(--paper); }
+}

@@ -51,4 +51,15 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_admin_logout_returns_to_the_public_homepage(): void
+    {
+        $admin = User::factory()->create(['program' => 'ADMIN', 'role' => 'admin', 'status' => 'active']);
+        $this->actingAs($admin)->post(route('filament.admin.auth.logout'))->assertRedirect(route('home'));
+        $this->assertGuest();
+        $this->get(route('home'))->assertOk()->assertSee('You have signed out.')
+            ->assertSee('Dive in to the portal')->assertSee(route('login'))
+            ->assertDontSeeText('Student login')->assertDontSeeText('Create account')->assertDontSeeText('Admin login');
+        $this->get(route('filament.admin.auth.login'))->assertOk()->assertSee('Back to PUPulse home');
+    }
 }
