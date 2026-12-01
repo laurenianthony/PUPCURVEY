@@ -1,11 +1,17 @@
-@foreach (['success', 'error', 'status'] as $type)
+@php // Match each flash category to its corresponding notice color. @endphp
+@foreach (['success', 'error', 'warning', 'status'] as $type)
     @if (session($type))
-        <div class="notice {{ $type === 'error' ? 'notice-error' : '' }}" role="{{ $type === 'error' ? 'alert' : 'status' }}">
-            {{ match(session($type)) {
+        @php
+            $message = match (session($type)) {
                 'password-updated' => 'Your password has been updated.',
                 'verification-link-sent' => 'A new verification link has been sent to your email.',
                 default => session($type),
-            } }}
+            };
+            $noticeType = $type === 'status' ? 'success' : $type;
+        @endphp
+        <div class="notice notice-{{ $noticeType }}" role="{{ $noticeType === 'error' ? 'alert' : 'status' }}"
+            @if ($message === 'You have signed out.') data-auto-dismiss="4000" @endif>
+            {{ $message }}
         </div>
     @endif
 @endforeach

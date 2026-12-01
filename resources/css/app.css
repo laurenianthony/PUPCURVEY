@@ -14,11 +14,13 @@ body {
     font: 1rem/1.55 var(--student-font);
     -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, h4 { line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { font-family: var(--heading-font); line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
 h1 { font-size: clamp(2rem, 4vw, 2.95rem); letter-spacing: -.048em; }
 h2 { font-size: 1.45rem; letter-spacing: -.025em; }
 h3 { font-size: 1.1rem; letter-spacing: -.012em; }
 button, select, summary { cursor: pointer; }
+/* Keep native control labels on the same body font as the rest of the app. */
+button, input, select, textarea { font-family: var(--student-font); }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #926e10; outline-offset: 3px; }
 [x-cloak] { display: none !important; }
 .skip { position: absolute; top: -5rem; left: .75rem; z-index: 50; background: white; padding: .6rem; color: var(--wine); }
@@ -39,6 +41,20 @@ button, select, summary { cursor: pointer; }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-pop { position: absolute; top: calc(100% + .65rem); right: 0; width: 13rem; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: .85rem; padding: .5rem; box-shadow: 0 .75rem 2rem #3c18201a; }
 .account-pop > strong, .account-pop a, .account-pop button { display: block; text-align: left; padding: .5rem .7rem; width: 100%; overflow-wrap: anywhere; }
+/* Make logout easy to distinguish from the other account actions. */
+.account-pop .logout-button, .logout-button {
+    border: 1px solid #821e2b;
+    border-radius: .7rem;
+    min-height: 2.9rem;
+    padding: .58rem .9rem;
+    background-color: #a82740;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+.account-pop .logout-button:hover, .logout-button:hover { background-color: #c03a50; border-color: var(--gold); color: white; }
 .account-pop > strong { border-bottom: 1px solid var(--line); }
 .account-pop a:hover, .account-pop button:hover { background: #f6f2f2; }
 .student-main { width: min(100% - 3rem, 55rem); margin: clamp(2rem, 5vw, 4.5rem) auto 5rem; }
@@ -69,17 +85,20 @@ select { padding-right: 2.25rem; }
 textarea { resize: vertical; }
 input[type="checkbox"], input[type="radio"] { color: var(--maroon); border-color: #93878a; }
 input:focus, textarea:focus, select:focus { --tw-ring-color: var(--maroon); border-color: var(--maroon); }
-.btn { display: inline-flex; justify-content: center; gap: .45rem; min-height: 2.72rem; border-radius: .55rem; border: 1px solid transparent; padding: .57rem 1.05rem; background: var(--maroon); color: white; font-weight: 650; line-height: 1.32; text-align: center; }
-.btn:hover { background: var(--wine); }
-.btn.gold { background: var(--gold); color: #35250a; }
-.btn.gold:hover { background: #e2bf50; }
-.btn.secondary { background: white; border-color: #d4c7cb; color: #661420; }
-.btn.secondary:hover { background: #f7eff1; }
+.btn { display: inline-flex; justify-content: center; gap: .45rem; min-height: 2.9rem; border-radius: .7rem; border: 1px solid #A52A2A; padding: .62rem 1.15rem; background-color: #800000; color: white; font-family: var(--student-font); font-weight: 650; line-height: 1.32; text-align: center; }
+.btn:hover { background-color: #950d1a; border-color: var(--gold); }
+.btn.gold { border-color: #b48b26; background-color: var(--gold); color: #35250a; }
+.btn.gold:hover { background-color: #f0d874; border-color: #e8c861; }
+.btn.secondary { background-color: white; border-color: #d4c7cb; color: #661420; }
+.btn.secondary:hover { background-color: #fff8df; border-color: var(--gold); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+/* Use color to show whether a notice is positive, urgent, or cautionary. */
 .notice { margin-bottom: 1rem; background: #e8f5ed; border: 1px solid #a4cdb2; color: #205237; padding: .8rem 1rem; border-radius: .65rem; }
+.notice-success { border-inline-start: 4px solid #287747; }
 .notice-error { background: #fff0ef; border-color: #dfa6a8; color: #821e2b; }
 .notice-error { border-inline-start: 4px solid #a82740; }
 .notice-error ul { padding-inline-start: 1.2rem; list-style: disc; }
+.notice-warning { background: #fff7df; border-color: #e4c66b; color: #684b0b; border-inline-start: 4px solid #c18b13; }
 .field { position: relative; }
 .field:focus-within::before { content: ""; position: absolute; inset-inline-start: -.5rem; top: .25rem; height: .95rem; width: 3px; border-radius: 2px; background: var(--gold); }
 .workspace form :is(input, select, textarea):focus-visible,
@@ -91,7 +110,16 @@ form .field :is(input, select, textarea):user-invalid {
     border-color: #a02440; box-shadow: inset 3px 0 #a02440;
 }
 @media (max-width: 560px) {
-    .bar-inner, .wrap, .student-main { width: calc(100% - 2rem); }
+    .workspace {
+        background-color: #3d081e;
+        background-image: var(--account-art-mobile);
+        background-position: center, center;
+        background-repeat: no-repeat, no-repeat;
+        background-size: cover, auto min(100svh, 220vw);
+        background-attachment: fixed, fixed;
+    }
+    .bar-inner, .wrap { width: calc(100% - 2rem); }
+    .student-main { width: calc(100% - 1rem); }
     .bar-inner { min-height: 3.85rem; gap: .4rem; }
     .app-nav { gap: .65rem; }
     .nav-item { font-size: .85rem; }

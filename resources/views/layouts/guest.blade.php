@@ -8,7 +8,7 @@
     <title>{{ $title ?? 'Student surveys' }} · PUPulse</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="account-page {{ request()->routeIs('login', 'register') ? 'account-glass' : '' }} {{ request()->routeIs('home') ? 'account-home' : '' }}">
+<body class="account-page {{ request()->routeIs('login', 'register', 'password.request', 'password.reset', 'password.confirm', 'verification.pending') ? 'account-glass' : '' }} {{ request()->routeIs('home') ? 'account-home' : '' }} {{ request()->routeIs('password.request') ? 'account-password-request' : '' }}">
     <a class="account-skip" href="#main-content">Skip to content</a>
     <header class="account-bar">
         <nav class="account-nav" aria-label="Guest navigation">
@@ -17,19 +17,18 @@
         </nav>
     </header>
     <main id="main-content" class="account-stage">
-        <div class="account-art" aria-hidden="true">
-            <i class="account-fold fold-left"></i><i class="account-fold fold-right"></i>
-        </div>
+        <div class="account-art" aria-hidden="true"></div>
         <article class="account-card {{ request()->routeIs('register') ? 'account-register' : '' }}">
             @isset($brandPanel)
                 <aside class="register-brand">{{ $brandPanel }}</aside>
             @endisset
             <div class="account-card-content">
+            @php // Show feedback before the page heading so it stays near the top. @endphp
+            <x-notices />
             <header class="account-heading">
                 <h1>{{ $title ?? 'Student surveys' }}</h1>
                 @isset($intro)<p>{{ $intro }}</p>@endisset
             </header>
-            <x-notices />
             {{ $slot }}
             </div>
         </article>

@@ -1,14 +1,15 @@
 <x-guest-layout>
-    <x-slot:title>Welcome back</x-slot:title>
+    <x-slot:title>Welcome to PUPulse</x-slot:title>
     <x-slot:intro>Log in to your PUPulse account.</x-slot:intro>
 
-    <form class="account-form" method="POST" action="{{ route('login') }}">
+    @php // Ask browsers not to restore saved credentials into this form. @endphp
+    <form class="account-form" method="POST" action="{{ route('login') }}" autocomplete="off">
         @csrf
         <label class="field" for="email">Email address
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="off" required autofocus>
         </label>
         <label class="field" for="password">Password
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <x-password-input id="password" name="password" autocomplete="new-password" required />
         </label>
         <div class="account-options">
             <label class="account-check"><input type="checkbox" name="remember" @checked(old('remember'))> Remember me</label>

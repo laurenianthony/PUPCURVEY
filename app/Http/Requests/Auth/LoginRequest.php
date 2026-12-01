@@ -45,8 +45,9 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            // Do not reveal whether the email or password was incorrect.
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'Email or password is incorrect. Please try again.',
             ]);
         }
 

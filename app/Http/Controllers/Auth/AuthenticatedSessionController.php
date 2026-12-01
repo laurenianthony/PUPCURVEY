@@ -28,7 +28,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Confirm successful sign in with a personal greeting.
+        return redirect()->intended(route('dashboard', absolute: false))
+            ->with('success', 'Welcome back, '.$request->user()->name.'! Good to see you again.');
     }
 
     /**
@@ -42,6 +44,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        // Show logout feedback after returning to the public page.
+        return redirect('/')->with('error', 'You have signed out.');
     }
 }

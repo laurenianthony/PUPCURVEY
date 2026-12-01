@@ -16,10 +16,10 @@ class StatsOverview extends StatsOverviewWidget
     {
         return [
             Stat::make(
-                'Pending Student IDs',
+                'Pending Verifications',
                 User::where('status', 'pending')->where('role', 'user')->count(),
             )
-                ->description('Awaiting face-to-face verification')
+                ->description('Student IDs awaiting review')
                 ->icon('heroicon-o-identification')
                 ->color('warning')
                 ->url(PendingUserResource::getUrl()),
@@ -27,22 +27,22 @@ class StatsOverview extends StatsOverviewWidget
                 'Pending Surveys',
                 Survey::where('status', 'pending_review')->count(),
             )
-                ->description('Awaiting moderation approval')
+                ->description('Awaiting review before publication')
                 ->icon('heroicon-o-clipboard-document-check')
                 ->color('info')
                 ->url(SurveyReviewResource::getUrl()),
             Stat::make(
-                'Verified Students',
+                'Approved Student Accounts',
                 User::where('role', 'user')->whereIn('status', ['active', 'restricted'])->count(),
             )
-                ->description('Active PUP Calauan accounts')
+                ->description('Includes active and restricted accounts')
                 ->icon('heroicon-o-users')
                 ->color('success'),
             Stat::make(
-                'Total Points Redeemed',
+                'Points Redeemed',
                 abs((int) WalletTransaction::where('type', 'prof_redemption')->sum('amount')),
             )
-                ->description('Across all active professors')
+                ->description('All recorded professor redemptions')
                 ->icon('heroicon-o-academic-cap')
                 ->color('primary'),
         ];

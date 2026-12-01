@@ -17,6 +17,9 @@ class RegistrationTest extends TestCase
         foreach (['name', 'email', 'student_id', 'program', 'year_level', 'password', 'password_confirmation'] as $field) {
             $response->assertSee('name="'.$field.'"', false);
         }
+        $response->assertSee('aria-controls="password"', false)
+            ->assertSee('aria-controls="password_confirmation"', false)
+            ->assertDontSeeText('Show password');
     }
 
     public function test_new_users_can_register(): void
@@ -33,7 +36,10 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('verification.pending'));
-        $this->get(route('verification.pending'))->assertOk();
+        // Confirm new users see a welcome note while awaiting approval.
+        $this->get(route('verification.pending'))->assertOk()
+            ->assertSee('class="account-page account-glass', false)
+            ->assertSee('Welcome to PUPulse, Test User! Your account is waiting for verification.');
         $check = route('verification.pending', ['check' => 1]);
         $this->get($check)->assertOk()->assertSee('Still awaiting approval')->assertSee('<dialog open', false);
         auth()->user()->update(['status' => 'active']);

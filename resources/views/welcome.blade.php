@@ -1,11 +1,12 @@
 <x-guest-layout>
-    <x-slot:title>Student surveys at PUP Calauan</x-slot:title>
-    <x-slot:intro>Find surveys for your program, earn points for answering, and gather responses for your own research.</x-slot:intro>
+    <x-slot:title>Discover. Participate. Contribute.</x-slot:title>
+    <x-slot:intro>Join research surveys within the PUP Calauan community and make every response count.</x-slot:intro>
     <div class="account-home-actions">
         @auth
             <a class="btn account-submit" href="{{ route('dashboard') }}">Open dashboard</a>
         @else
-            <a class="btn account-submit" href="{{ route('login') }}">Dive in to the portal</a>
+            @php // Keep the main action clear for visitors. @endphp
+            <a class="btn account-submit" href="{{ route('login') }}">Join PUPulse</a>
         @endauth
     </div>
 </x-guest-layout>

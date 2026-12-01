@@ -14,8 +14,9 @@
                 @method('PUT')
                 <div class="field">
                     <label for="current_password">Current password</label>
-                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" required
-                           @error('current_password', 'updatePassword') aria-invalid="true" aria-describedby="current-password-error" @enderror>
+                    <x-password-input id="current_password" name="current_password" autocomplete="current-password" required
+                        :aria-invalid="$errors->updatePassword->has('current_password') ? 'true' : null"
+                        :aria-describedby="$errors->updatePassword->has('current_password') ? 'current-password-error' : null" />
                     @error('current_password', 'updatePassword')
                         <p class="inbox-error" id="current-password-error">{{ $message }}</p>
                     @enderror
@@ -23,15 +24,16 @@
                 <div class="fields">
                     <div class="field">
                         <label for="password">New password</label>
-                        <input type="password" id="password" name="password" autocomplete="new-password" required
-                               @error('password', 'updatePassword') aria-invalid="true" aria-describedby="new-password-error" @enderror>
+                        <x-password-input id="password" name="password" autocomplete="new-password" required
+                            :aria-invalid="$errors->updatePassword->has('password') ? 'true' : null"
+                            :aria-describedby="$errors->updatePassword->has('password') ? 'new-password-error' : null" />
                         @error('password', 'updatePassword')
                             <p class="inbox-error" id="new-password-error">{{ $message }}</p>
                         @enderror
                     </div>
                     <label class="field">
                         Confirm new password
-                        <input type="password" name="password_confirmation" autocomplete="new-password" required>
+                        <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" required />
                     </label>
                 </div>
                 <div><button class="btn" type="submit">Save password</button></div>

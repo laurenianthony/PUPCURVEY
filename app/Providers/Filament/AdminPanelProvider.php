@@ -6,6 +6,8 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use App\Filament\Auth\LoginPage;
+use App\Filament\Auth\RequestPasswordResetPage;
 use App\Filament\Pages\Dashboard;
 use Filament\View\PanelsRenderHook;
 use Filament\Panel;
@@ -33,8 +35,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.mobile-brand'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.back-to-home'))
             ->brandLogoHeight('2rem')
-            ->login()
-            ->passwordReset()
+            // Keep saved browser credentials from filling the admin sign in form.
+            ->login(LoginPage::class)
+            ->passwordReset(RequestPasswordResetPage::class)
             ->colors([
                 'primary' => Color::hex('#800000'),
                 'warning' => Color::hex('#D4AF37'),

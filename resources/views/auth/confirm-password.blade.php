@@ -4,7 +4,7 @@
     <form class="account-form" method="POST" action="{{ route('password.confirm') }}">
         @csrf
         <label class="field" for="password">Current password
-            <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+            <x-password-input id="password" name="password" autocomplete="current-password" required autofocus />
         </label>
         <button type="submit" class="btn account-submit">Confirm password</button>
     </form>

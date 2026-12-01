@@ -1,3 +1,6 @@
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/plus-jakarta-sans";
+
 :root {
     --maroon: #800000;
     --card-border: rgb(128 0 0 / 45%);
@@ -8,15 +11,37 @@
     --line: #e0dadd;
     --paper: #fff;
     --canvas: #f6f5f4;
-    --student-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    --account-art: radial-gradient(ellipse at 6% 2%, #b34350 0, transparent 48%), radial-gradient(ellipse at 98% 105%, #e0a75d 0, transparent 49%), linear-gradient(125deg, #731830 5%, #421027 52%, #85283c 84%, #a85f4d);
-    --account-glass: linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(255 241 239 / 75%) 76%, rgb(255 239 219 / 81%));
+    --student-font: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif;
+    --heading-font: "Fraunces Variable", Fraunces, Georgia, serif;
+    --account-art: linear-gradient(120deg, rgb(105 10 39 / 88%), rgb(40 5 21 / 90%)), url("../../public/images/pup_logo.jpg");
+    --account-art-mobile: linear-gradient(120deg, rgb(105 10 39 / 66%), rgb(40 5 21 / 76%)), url("../../public/images/pup_logo_mobile.jpg");
+    --account-glass: rgb(255 255 255 / 14%);
 }
 .brand, .brand-mark { display: inline-flex; align-items: center; }
-.brand { gap: .56rem; font-size: 1.45rem; font-weight: 750; line-height: 1; letter-spacing: -.055em; }
+.brand { gap: .56rem; font-family: var(--student-font); font-size: 1.45rem; font-weight: 750; line-height: 1; letter-spacing: -.055em; }
 .brand-ending { font-weight: 570; }
 .brand-mark { gap: 2px; height: 1.45rem; color: var(--gold); }
 .brand-mark i { width: 4px; height: 42%; background: currentColor; border-radius: 3px; transform: skew(-10deg); }
 .brand-mark i:nth-child(2) { height: 85%; }
 .brand-mark i:nth-child(3) { height: 100%; }
 .brand-mark i:nth-child(4) { height: 55%; }
+
+/* Give action controls a restrained glossy highlight and soft hover glow. */
+.btn, .account-submit, .logout-button, .fi-btn, .campus-review a, .error-actions a {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 12%), transparent 58%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 0 0 1px rgb(212 175 55 / 14%), 0 0 .4rem rgb(212 175 55 / 20%), 0 .18rem .55rem rgb(48 4 22 / 14%);
+    transition: box-shadow .18s ease, filter .18s ease, transform .18s ease;
+}
+.btn:hover, .account-submit:hover, .logout-button:hover, .fi-btn:hover, .campus-review a:hover, .error-actions a:hover {
+    border-color: #e4c255;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 52%), inset 0 -1px 0 rgb(0 0 0 / 8%), 0 0 1rem rgb(212 175 55 / 42%), 0 .25rem .8rem rgb(48 4 22 / 16%);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+.btn, .account-submit, .logout-button, .fi-btn:not(.fi-icon-btn), .campus-review a, .error-actions a {
+    min-height: 2.9rem;
+    border-radius: .7rem;
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn, .account-submit, .logout-button, .fi-btn, .campus-review a, .error-actions a { transition: none; }
+}

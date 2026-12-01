@@ -55,6 +55,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('verification.pending');
+        // Welcome new users while their account awaits verification.
+        return redirect()->route('verification.pending')
+            ->with('success', 'Welcome to PUPulse, '.$user->name.'! Your account is waiting for verification.');
     }
 }

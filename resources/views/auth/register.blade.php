@@ -38,10 +38,10 @@
         </div>
         <div class="account-field-pair">
             <label class="field" for="password">Password
-                <input id="password" name="password" type="password" autocomplete="new-password" required>
+                <x-password-input id="password" name="password" autocomplete="new-password" required />
             </label>
             <label class="field" for="password_confirmation">Confirm password
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+                <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" required />
             </label>
         </div>
         <button type="submit" class="btn account-submit">Create account</button>

@@ -30,6 +30,7 @@
 .account-nav a { text-decoration: none; }
 .account-campus {
     color: #ffdf9d;
+    font-family: var(--student-font);
     font-size: .9rem;
     font-weight: 600;
 }
@@ -60,26 +61,28 @@
     pointer-events: none;
     background: #f5efeb;
 }
-.account-glass .account-art, .account-home .account-art {
-    background: var(--account-art);
+.account-home .account-art,
+.account-glass .account-art {
+    background-color: #3d081e;
+    background-image: var(--account-art);
+    background-position: center;
+    background-size: cover;
 }
-.account-fold { display: none; }
-.account-glass .account-fold, .account-home .account-fold {
+.account-home .account-art { background-position: center, center 34%; }
+.account-home .account-bar {
+    border-bottom: 0;
+    box-shadow: 0 .45rem 1.4rem rgb(40 5 21 / 24%);
+}
+.account-home .account-bar::after {
     position: absolute;
-    display: block;
-    width: clamp(28rem, 64vw, 66rem);
-    aspect-ratio: 1;
-    border: 1px solid rgb(255 239 204 / 34%);
-    border-radius: 46% 46% 0 0;
-    background:
-        repeating-linear-gradient(90deg, transparent 0 2.5rem, rgb(255 239 214 / 8%) 2.5rem calc(2.5rem + 1px)),
-        linear-gradient(112deg, rgb(255 245 223 / 22%), rgb(241 174 144 / 5%) 52%, rgb(72 13 39 / 28%));
-    box-shadow: inset 1rem 0 3rem rgb(255 221 176 / 9%);
+    inset-inline: clamp(1rem, 3vw, 3rem);
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(212 175 55 / 76%) 18%, #d4af37 50%, rgb(212 175 55 / 76%) 82%, transparent);
+    content: "";
 }
-.fold-left { top: 38%; left: -27%; transform: rotate(40deg); }
-.fold-right { bottom: 25%; right: -28%; transform: rotate(-142deg); }
 .account-card {
-    width: min(100%, 29rem);
+    width: min(100%, 33rem);
     padding: clamp(1.45rem, 4vw, 2.55rem);
     border: 1px solid var(--student-card-border);
     border-radius: 1.4rem;
@@ -87,34 +90,29 @@
     box-shadow: 0 1.3rem 3.6rem rgb(62 20 34 / 12%);
 }
 .account-glass .account-card {
-    --account-muted: #49353d;
-    border-color: var(--student-card-border);
-    box-shadow: 0 1.4rem 4.5rem rgb(31 5 20 / 33%), inset 0 1px 0 #ffffffed, inset 0 -1px 0 #ffffff68;
-}
-.account-glass .account-art::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(128deg, transparent 33%, #ffd69f3d 33.3%, #fff2db14 47%, transparent 47.3%);
+    --account-ink: #fffaf7;
+    --account-muted: #fff2eb;
+    color: var(--account-ink);
+    border-color: rgb(212 175 55 / 68%);
+    background: #58152d;
+    box-shadow: 0 1.4rem 4.5rem rgb(20 3 16 / 38%), inset 0 1px 0 rgb(255 255 255 / 32%), 0 0 0 1px rgb(212 175 55 / 12%);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .account-glass .account-card {
-        --account-ink: #fffaf7;
-        --account-muted: #fff2eb;
-        color: var(--account-ink);
-        background: linear-gradient(125deg, rgb(68 10 36 / 42%), rgb(56 11 32 / 32%) 65%, rgb(89 27 42 / 50%));
-        backdrop-filter: blur(12px) saturate(1.4);
-        -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        background: var(--account-glass);
+        backdrop-filter: blur(26px) saturate(1.3);
+        -webkit-backdrop-filter: blur(26px) saturate(1.3);
     }
     .account-glass .account-card .account-link { color: #fff0be; }
-    .account-glass .account-card .account-switch { border-color: #ffffff55; }
+    .account-glass .account-card .account-switch { border-color: rgb(255 255 255 / 32%); }
     .account-glass .account-card .field :is(input, select) {
         color: #291b21;
-        background-color: rgb(255 249 247 / 90%);
+        background-color: rgb(255 249 247 / 94%);
     }
     .account-glass .account-card .account-submit {
-        background: #f0d16b;
-        color: #401622;
+        background-color: #800000;
+        color: white;
+        border-color: #A52A2A;
     }
 }
 .account-register {
@@ -130,7 +128,7 @@
     border-radius: inherit;
     border-start-end-radius: 0;
     border-end-end-radius: 0;
-    background: linear-gradient(150deg, #731730d9, #490e2b91);
+    background: rgb(255 255 255 / 7%);
     color: #fff9f3;
     padding: clamp(1.25rem, 3vw, 2rem);
 }
@@ -161,7 +159,7 @@
 .account-heading h1 {
     margin: 0;
     color: var(--account-ink);
-    font-family: Georgia, Cambria, serif;
+    font-family: var(--heading-font);
     line-height: 1.05;
     font-size: clamp(2.15rem, 5vw, 3.05rem);
     font-weight: 600;
@@ -174,6 +172,8 @@
     font-size: 1rem;
     line-height: 1.55;
 }
+.account-glass .account-heading { text-align: center; }
+.account-glass .account-card:not(.account-register) .account-heading::before { margin-inline: auto; }
 .account-form { display: grid; gap: 1rem; }
 .account-form .field {
     display: grid;
@@ -198,6 +198,33 @@
     font-weight: 400;
     line-height: 1.4;
 }
+/* Keep the visibility control inside the password field. */
+.password-control { position: relative; }
+.password-control input { padding-inline-end: 3rem; }
+.password-toggle {
+    position: absolute;
+    inset-inline-end: .65rem;
+    inset-block-start: 50%;
+    display: grid;
+    place-items: center;
+    padding: .3rem;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: .35rem;
+    background: transparent;
+    color: var(--maroon);
+}
+.password-toggle:hover { background: rgb(212 175 55 / 24%); color: #501118; }
+.password-toggle svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.password-toggle:focus-visible { outline: 2px solid #a93b58; outline-offset: 2px; }
 .account-form .field select { padding-right: 2rem; }
 .account-form .field input::placeholder { color: #76676e; }
 .account-form .field small {
@@ -234,19 +261,25 @@
     text-underline-offset: .17em;
 }
 .account-link:hover { color: #3e0718; }
+.account-glass .account-options .account-link { color: #e99ba4; }
+.account-glass .account-options .account-link:hover { color: #ffc0c6; }
+.account-glass .account-switch .account-link { color: #f0d16b; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.account-glass .account-switch .account-link:hover { color: #ffe7a0; }
 .account-page .account-submit {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 2.9rem;
-    border-radius: .6rem;
-    background: var(--account-maroon);
+    width: calc(100% + .5rem);
+    min-height: 3.05rem;
+    margin-inline: -.25rem;
+    border-radius: .7rem;
+    border: 1px solid #A52A2A;
+    background-color: #800000;
     color: white;
     font-weight: 700;
     text-decoration: none;
 }
-.account-page .account-submit:hover { background: #5f0c20; }
+.account-page .account-submit:hover { background-color: #950d1a; border-color: #d4af37; }
 .account-switch {
     border-top: 1px solid rgb(104 54 67 / 25%);
     margin-top: 1.45rem;
@@ -255,7 +288,14 @@
     color: var(--account-muted);
     font-size: .9rem;
 }
-.account-switch .account-link { margin-inline-start: .15rem; }
+.account-switch .account-link { margin-inline-start: .15rem; white-space: nowrap; }
+.account-password-request .account-switch {
+    border-top: 0;
+    margin-top: .55rem;
+    padding-top: .25rem;
+}
+.account-password-request .account-switch .account-link { color: #f0d16b; text-decoration: underline; text-underline-offset: .2em; }
+.account-password-request .account-switch .account-link:hover { color: #ffe7a0; }
 .account-details { margin: 0 0 1.4rem; }
 .account-details div {
     padding: .65rem 0;
@@ -265,8 +305,10 @@
     gap: .5rem 1rem;
     border-bottom: 1px solid #e4d8db;
 }
+.account-glass .account-details div { border-color: rgb(255 255 255 / 24%); }
 .account-details dt { color: var(--account-muted); }
 .account-details dd { font-weight: 650; overflow-wrap: anywhere; }
+.account-glass .account-switch .logout-button { color: white; text-decoration: none; }
 .verification-dialog { width: min(25rem, calc(100% - 2rem)); margin: auto; padding: 1.6rem; border: 1px solid var(--student-card-border); border-radius: 1rem; background: #fffaf8; color: #291b21; box-shadow: 0 1rem 4rem #39112035; }
 .verification-dialog::backdrop { background: #3010228c; }
 .verification-dialog p { margin: .8rem 0 1.4rem; }
@@ -289,10 +331,37 @@
 .account-home .account-heading p { max-width: 36rem; color: #fff3e9; font-size: 1.15rem; }
 .account-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
 .account-home-actions .btn { width: auto; padding-inline: 1.5rem; }
-.account-home-actions .account-submit { background: #e6bd5b; color: #3c1823; }
-.account-home-actions .account-submit:hover { background: #f5d17c; }
-.account-home-actions .secondary { background: #fff6f5; color: #641529; }
-@media (max-width: 34rem) {
+.account-home-actions .account-submit { border: 1px solid #A52A2A; background-color: #800000; color: white; }
+.account-home-actions .account-submit:hover { background-color: #950d1a; border-color: #d4af37; }
+.account-home-actions .secondary { background-color: #fff6f5; color: #641529; }
+@media (max-width: 42rem) {
+    .account-home .account-art {
+        background-image: var(--account-art-mobile);
+        background-position: center, center;
+        background-repeat: no-repeat, no-repeat;
+        background-size: cover, auto min(100svh, 220vw);
+    }
+    .account-page:not(.account-home) .account-art {
+        background-color: #3d081e;
+        background-image: var(--account-art-mobile);
+        background-position: center, center;
+        background-repeat: no-repeat, no-repeat;
+        background-size: cover, auto min(100svh, 220vw);
+    }
+}
+@media (max-width: 36rem) {
+    .account-page:not(.account-home) .account-stage { padding-inline: .5rem; }
+    .account-page:not(.account-home) .account-card:not(.account-register) { padding: 1.2rem; }
+    .account-page:not(.account-home) .account-register .account-card-content { padding: 1rem; }
+    .account-register .account-field-pair { gap: .55rem; }
+    .account-register input[name="student_id"] { font-size: .875rem; }
+    .account-home .account-heading h1 {
+        font-size: clamp(2.5rem, 14vw, 3.4rem);
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+}
+@media (max-width: 22.5rem) {
     .account-nav { min-height: 3.75rem; }
     .account-field-pair { grid-template-columns: 1fr; }
 }

@@ -16,7 +16,10 @@ class PasswordResetTest extends TestCase
     {
         $response = $this->get('/forgot-password');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('Enter your account email to receive a password reset link.')
+            ->assertSee('action="'.route('password.email').'"', false)
+            ->assertSee('name="email"', false);
     }
 
     public function test_reset_password_link_can_be_requested(): void
@@ -25,8 +28,9 @@ class PasswordResetTest extends TestCase
 
         $user = User::factory()->create();
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $response = $this->post('/forgot-password', ['email' => $user->email]);
 
+        $response->assertRedirect()->assertSessionHas('status');
         Notification::assertSentTo($user, ResetPassword::class);
     }
 

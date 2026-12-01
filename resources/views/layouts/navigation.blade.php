@@ -10,7 +10,8 @@
                 <div class="account-pop">
                     <strong>{{ auth()->user()->name }}</strong>
                     <a href="{{ route('settings.edit') }}">Settings</a>
-                    <form action="{{ route('logout') }}" method="POST">@csrf<button type="submit">Log out</button></form>
+                    @php // Give the logout action a clear warning color. @endphp
+                    <form action="{{ route('logout') }}" method="POST">@csrf<button class="logout-button" type="submit">Log out</button></form>
                 </div>
             </details>
         </nav>
