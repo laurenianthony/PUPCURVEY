@@ -18,8 +18,8 @@ class MockDataSeeder extends Seeder
 
         foreach ([
             [
-                'name' => 'Juan Dela Cruz',
-                'email' => 'juan.delacruz@gmail.com',
+                'name' => 'Lauren Anthony S. Calderon',
+                'email' => 'lauren.calderon@gmail.com',
                 'student_id' => '2024-00101-CL-0',
                 'program' => 'BSIT',
                 'year_level' => 3,
@@ -27,20 +27,20 @@ class MockDataSeeder extends Seeder
                 'wallet_balance' => 5,
             ],
             [
-                'name' => 'Maria Santos',
-                'email' => 'maria.santos@gmail.com',
-                'student_id' => '2025-00202-CL-0',
-                'program' => 'BTLED',
-                'year_level' => 2,
+                'name' => 'Alaiza Caranto',
+                'email' => 'alaiza.caranto@gmail.com',
+                'student_id' => '2024-00202-CL-0',
+                'program' => 'BSIT',
+                'year_level' => 3,
                 'status' => 'active',
                 'wallet_balance' => 3,
             ],
             [
-                'name' => 'Carlos Reyes',
-                'email' => 'carlos.reyes@gmail.com',
-                'student_id' => '2023-00303-CL-0',
-                'program' => 'BSENT',
-                'year_level' => 4,
+                'name' => 'Froilyn Alvarado',
+                'email' => 'froilyn.alvarado@gmail.com',
+                'student_id' => '2024-00303-CL-0',
+                'program' => 'BSIT',
+                'year_level' => 3,
                 'status' => 'active',
                 'wallet_balance' => 2,
             ],
@@ -48,7 +48,7 @@ class MockDataSeeder extends Seeder
                 'name' => 'Angela Mendoza',
                 'email' => 'angela.mendoza@gmail.com',
                 'student_id' => '2026-00404-CL-0',
-                'program' => 'BSIT',
+                'program' => 'BTLED',
                 'year_level' => 1,
                 'status' => 'pending',
                 'wallet_balance' => 0,
@@ -77,12 +77,13 @@ class MockDataSeeder extends Seeder
         }
 
         $professors = collect([
-            'Engr. Ricardo Dalisay',
-            'Prof. Clarissa Bautista',
-            'Prof. Emmanuel Soriano',
-            'Prof. Teresa Magbanua',
-            'Prof. Josefa Llanes',
-        ])->map(function (string $name): Professor {
+            ['name' => 'Prof. Joshua Leones', 'email' => 'joshua.leones@gmail.com'],
+            ['name' => 'Prof. Jed Malveda', 'email' => 'jed.malveda@gmail.com'],
+            ['name' => 'Prof. Agnes Recaña', 'email' => 'agnes.recana@gmail.com'],
+            ['name' => 'Prof. Lyza Pagapulan', 'email' => 'lyza.pagapulan@gmail.com'],
+            ['name' => 'Prof. Reynan Baclle', 'email' => 'reynan.baclle@gmail.com'],
+        ])->map(function (array $attributes): Professor {
+            $name = $attributes['name'];
             $professor = Professor::firstOrCreate(
                 ['name' => $name],
                 ['is_active' => true],
@@ -92,18 +93,51 @@ class MockDataSeeder extends Seeder
                 $professor->update(['is_active' => true]);
             }
 
+            $user = User::firstOrCreate(
+                ['email' => $attributes['email']],
+                [
+                    'name' => $name,
+                    'student_id' => null,
+                    'password' => Hash::make('password'),
+                    'program' => null,
+                    'year_level' => null,
+                    'role' => 'professor',
+                    'status' => 'active',
+                    'wallet_balance' => 0,
+                ],
+            );
+
+            $user->forceFill([
+                'name' => $name,
+                'student_id' => null,
+                'program' => null,
+                'year_level' => null,
+                'role' => 'professor',
+                'status' => 'active',
+                'wallet_balance' => 0,
+            ]);
+
+            if (! Hash::check('password', $user->password)) {
+                $user->password = Hash::make('password');
+            }
+
+            $user->save();
+
+            $professor->user()->associate($user);
+            $professor->save();
+
             return $professor;
         });
 
-        $juan = $students['juan.delacruz@gmail.com'];
-        $maria = $students['maria.santos@gmail.com'];
-        $carlos = $students['carlos.reyes@gmail.com'];
+        $lauren = $students['lauren.calderon@gmail.com'];
+        $alaiza = $students['alaiza.caranto@gmail.com'];
+        $froilyn = $students['froilyn.alvarado@gmail.com'];
 
         $survey1Title = 'PUP Calauan Campus Wi-Fi & Laboratory Facilities Feedback';
         $survey1 = Survey::firstOrCreate(
             ['title' => $survey1Title],
             [
-                'user_id' => $juan->id,
+                'user_id' => $lauren->id,
                 'description' => 'Help us evaluate campus internet reliability and computer lab equipment for SY 2026-2027.',
                 'target_programs' => ['ALL'],
                 'target_year_levels' => ['ALL'],
@@ -210,7 +244,7 @@ class MockDataSeeder extends Seeder
         $survey2 = Survey::firstOrCreate(
             ['title' => $survey2Title],
             [
-                'user_id' => $juan->id,
+                'user_id' => $lauren->id,
                 'description' => 'Assess your capstone project readiness and preferred technologies.',
                 'target_programs' => ['BSIT'],
                 'target_year_levels' => [3, 4],
@@ -257,7 +291,7 @@ class MockDataSeeder extends Seeder
         $survey3 = Survey::firstOrCreate(
             ['title' => $survey3Title],
             [
-                'user_id' => $juan->id,
+                'user_id' => $lauren->id,
                 'description' => 'Choose your preferred intramurals shirt size.',
                 'target_programs' => ['ALL'],
                 'target_year_levels' => ['ALL'],
@@ -287,7 +321,7 @@ class MockDataSeeder extends Seeder
 
         $this->seedResponseAndWalletTransaction(
             $survey1,
-            $maria,
+            $alaiza,
             [
                 'q_1' => 'Every day',
                 'q_2' => ['Slow connection', 'Connection drops'],
@@ -310,7 +344,7 @@ class MockDataSeeder extends Seeder
 
         $this->seedResponseAndWalletTransaction(
             $survey1,
-            $carlos,
+            $froilyn,
             [
                 'q_1' => 'A few times a week',
                 'q_2' => ['No issues'],
@@ -333,7 +367,7 @@ class MockDataSeeder extends Seeder
 
         $this->seedResponseAndWalletTransaction(
             $survey3,
-            $juan,
+            $lauren,
             ['q_1' => 'L'],
         );
 
@@ -341,7 +375,7 @@ class MockDataSeeder extends Seeder
 
         WalletTransaction::firstOrCreate(
             [
-                'user_id' => $juan->id,
+                'user_id' => $lauren->id,
                 'professor_id' => $professor->id,
                 'type' => 'prof_redemption',
                 'description' => "Redeemed for {$professor->name}",

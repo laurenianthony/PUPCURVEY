@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Survey;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,15 +13,113 @@ class SurveyController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'program' => ['nullable', 'in:ALL,BTLED,BSIT,BSENT'],
+            'year_level' => ['nullable', 'in:ALL,1,2,3,4'],
+            'status' => ['nullable', 'in:unanswered,answered'],
+            'availability' => ['nullable', 'in:open,closed'],
+            'sort' => ['nullable', 'in:latest,deadline,almost_full'],
+        ]);
 
-        $surveys = Survey::withCount('responses')
+        $query = Survey::query()
+            ->with('creator')
+            ->withCount('responses')
             ->where('status', 'approved')
-            ->where('is_closed', false)
-            ->whereDoesntHave('responses', fn ($query) => $query->where('user_id', $user->id))
-            ->latest()
-            ->get()
-            ->filter(fn (Survey $survey) => $survey->isAcceptingResponses() && $survey->isEligibleUser($user))
-            ->values();
+            ->where('user_id', '!=', $user->id)
+            ->where(function (Builder $query) use ($user): void {
+                if (filled($user->program)) {
+                    $query->whereJsonContains('target_programs', $user->program);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+
+                $query->orWhereJsonContains('target_programs', 'ALL');
+            });
+
+        $query->where(function (Builder $query) use ($user): void {
+            if ($user->year_level !== null) {
+                $query->whereJsonContains('target_year_levels', (int) $user->year_level)
+                    ->orWhereJsonContains('target_year_levels', (string) $user->year_level);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+
+            $query->orWhereJsonContains('target_year_levels', 'ALL');
+        });
+
+        if (filled($filters['search'] ?? null)) {
+            $search = mb_strtolower($filters['search']);
+            $query->where(function (Builder $query) use ($search): void {
+                $pattern = '%'.$search.'%';
+                $query->whereRaw('LOWER(title) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(description) LIKE ?', [$pattern]);
+            });
+        }
+
+        if (filled($filters['program'] ?? null)) {
+            $program = $filters['program'];
+            $query->where(function (Builder $query) use ($program): void {
+                $query->whereJsonContains('target_programs', $program);
+
+                if ($program !== 'ALL') {
+                    $query->orWhereJsonContains('target_programs', 'ALL');
+                }
+            });
+        }
+
+        if (filled($filters['year_level'] ?? null)) {
+            $yearLevel = $filters['year_level'];
+            $query->where(function (Builder $query) use ($yearLevel): void {
+                if ($yearLevel === 'ALL') {
+                    $query->whereJsonContains('target_year_levels', 'ALL');
+
+                    return;
+                }
+
+                $query->whereJsonContains('target_year_levels', (int) $yearLevel)
+                    ->orWhereJsonContains('target_year_levels', $yearLevel)
+                    ->orWhereJsonContains('target_year_levels', 'ALL');
+            });
+        }
+
+        $status = $filters['status'] ?? 'unanswered';
+        if ($status === 'unanswered') {
+            $query->whereDoesntHave('responses', fn (Builder $responses) => $responses->where('user_id', $user->id));
+        } elseif ($status === 'answered') {
+            $query->whereHas('responses', fn (Builder $responses) => $responses->where('user_id', $user->id));
+        }
+
+        $now = now();
+        $availability = $filters['availability'] ?? 'open';
+        if ($availability === 'open') {
+            $query->where('is_closed', false)
+                ->where(fn (Builder $query) => $query
+                    ->whereNull('deadline_at')
+                    ->orWhere('deadline_at', '>', $now))
+                ->where(fn (Builder $query) => $query
+                    ->whereNull('target_respondents')
+                    ->orWhereRaw('(SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) < surveys.target_respondents'));
+        } elseif ($availability === 'closed') {
+            $query->where(function (Builder $query) use ($now): void {
+                $query->where('is_closed', true)
+                    ->orWhere('deadline_at', '<=', $now)
+                    ->orWhere(function (Builder $query): void {
+                        $query->whereNotNull('target_respondents')
+                            ->whereRaw('(SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) >= surveys.target_respondents');
+                    });
+            });
+        }
+
+        match ($filters['sort'] ?? 'latest') {
+            'deadline' => $query->orderByRaw('deadline_at IS NULL, deadline_at ASC'),
+            'almost_full' => $query
+                ->orderByRaw('CASE WHEN surveys.target_respondents IS NULL OR surveys.target_respondents = 0 THEN 0 ELSE (SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) * 1.0 / surveys.target_respondents END DESC')
+                ->latest(),
+            default => $query->latest(),
+        };
+
+        $surveys = $query->paginate(12)->withQueryString();
 
         return view('surveys.index', compact('surveys'));
     }
@@ -160,9 +259,19 @@ class SurveyController extends Controller
             ->with('success', 'Survey updated and changes are live!');
     }
 
+    public function destroy(Survey $survey): RedirectResponse
+    {
+        $this->authorize('delete', $survey);
+
+        $survey->delete();
+
+        return redirect()->route('inbox.my-surveys')
+            ->with('success', 'Survey deleted.');
+    }
+
     public function toggleClose(Request $request, Survey $survey): RedirectResponse
     {
-        abort_if($survey->user_id !== $request->user()->id, 403);
+        $this->authorize('close', $survey);
 
         $survey->update(['is_closed' => ! $survey->is_closed]);
 

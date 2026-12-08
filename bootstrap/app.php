@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'active.student' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'professor' => \App\Http\Middleware\EnsureUserIsProfessor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -22,6 +22,7 @@ class WalletTransaction extends Model
     {
         return [
             'amount' => 'integer',
+            'verified_at' => 'datetime',
         ];
     }
 

@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ResponseController;
+use App\Http\Controllers\InboxController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfessorDashboardController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\WalletController;
@@ -11,6 +14,21 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+
+    Route::delete('/surveys/{survey}', [SurveyController::class, 'destroy'])
+        ->name('surveys.destroy');
+
+    Route::get('/settings', [SettingsController::class, 'edit'])
+        ->name('settings.edit');
+    Route::post('/settings/send-reset-link', [SettingsController::class, 'sendResetLink'])
+        ->name('settings.send-reset-link');
+
     Route::get('/verification-pending', function (\Illuminate\Http\Request $request) {
         if ($request->user()->status !== 'pending') {
             return redirect()->route('dashboard');
@@ -33,7 +51,9 @@ Route::middleware(['auth', 'active.student'])->group(function () {
         ->name('surveys.show');
     Route::post('/surveys/{survey}/responses', [ResponseController::class, 'store'])
         ->name('responses.store');
-    Route::get('/inbox/my-surveys', [SurveyController::class, 'mySurveys'])
+    Route::get('/inbox', [InboxController::class, 'index'])
+        ->name('inbox.index');
+    Route::get('/inbox/my-surveys', [InboxController::class, 'index'])
         ->name('inbox.my-surveys');
     Route::patch('/surveys/{survey}', [SurveyController::class, 'update'])
         ->name('surveys.update');
@@ -45,10 +65,6 @@ Route::middleware(['auth', 'active.student'])->group(function () {
         ->name('surveys.export-csv');
     Route::get('/inbox/wallet', [WalletController::class, 'index'])
         ->name('inbox.wallet');
-    Route::get('/settings', [SettingsController::class, 'edit'])
-        ->name('settings.edit');
-    Route::post('/settings/send-reset-link', [SettingsController::class, 'sendResetLink'])
-        ->name('settings.send-reset-link');
 });
 
 Route::middleware(['auth', 'active.student:create'])->group(function () {
@@ -58,6 +74,13 @@ Route::middleware(['auth', 'active.student:create'])->group(function () {
         ->name('surveys.store');
     Route::post('/inbox/wallet/redeem', [WalletController::class, 'redeem'])
         ->name('wallet.redeem');
+});
+
+Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
+    Route::get('/dashboard', [ProfessorDashboardController::class, 'index'])
+        ->name('dashboard');
+    Route::post('/redemptions/{transaction}/verify', [ProfessorDashboardController::class, 'verify'])
+        ->name('redemptions.verify');
 });
 
 require __DIR__.'/auth.php';

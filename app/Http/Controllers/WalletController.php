@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Professor;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Notifications\PointsRedeemedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,12 +54,21 @@ class WalletController extends Controller
                 'description' => "Redeemed for {$professor->name}",
             ]);
 
+            $lockedUser->notify(new PointsRedeemedNotification(
+                title: 'Points redeemed',
+                message: "You redeemed {$request->points} pt(s) for {$professor->name}.",
+                url: route('inbox.wallet'),
+            ));
+
+            $professor->user?->notify(new PointsRedeemedNotification(
+                title: 'New points redemption',
+                message: "{$lockedUser->name} redeemed {$request->points} pt(s) with you.",
+                url: route('professor.dashboard'),
+            ));
+
             return $professor;
         });
 
-        return redirect()->back()->with(
-            'success',
-            "Successfully redeemed {$request->points} pt(s) for {$professor->name}.",
-        );
+        return redirect()->back();
     }
 }

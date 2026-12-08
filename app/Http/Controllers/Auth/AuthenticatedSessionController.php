@@ -28,6 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->role === 'professor') {
+            return redirect()->route('professor.dashboard')
+                ->with('success', 'Welcome back, '.$request->user()->name.'! Good to see you again.');
+        }
+
         // Confirm successful sign in with a personal greeting.
         return redirect()->intended(route('dashboard', absolute: false))
             ->with('success', 'Welcome back, '.$request->user()->name.'! Good to see you again.');

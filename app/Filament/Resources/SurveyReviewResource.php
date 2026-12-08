@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SurveyReviewResource\Pages\ListSurveyReviews;
 use App\Models\Survey;
+use App\Notifications\SurveyStatusNotification;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -73,6 +74,13 @@ class SurveyReviewResource extends Resource
                             'rejection_reason' => null,
                         ]);
 
+                        $record->creator?->notify(new SurveyStatusNotification(
+                            title: 'Survey approved',
+                            message: "Your survey '{$record->title}' has been approved and published.",
+                            type: 'survey_status',
+                            url: route('inbox.my-surveys'),
+                        ));
+
                         Notification::make()
                             ->title('Survey approved and published!')
                             ->success()
@@ -93,6 +101,13 @@ class SurveyReviewResource extends Resource
                             'status' => 'rejected',
                             'rejection_reason' => $data['rejection_reason'],
                         ]);
+
+                        $record->creator?->notify(new SurveyStatusNotification(
+                            title: 'Survey rejected',
+                            message: "Your survey '{$record->title}' was rejected. Reason: {$data['rejection_reason']}",
+                            type: 'survey_status',
+                            url: route('inbox.my-surveys'),
+                        ));
 
                         Notification::make()
                             ->title('Survey rejected.')

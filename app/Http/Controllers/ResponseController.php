@@ -6,6 +6,7 @@ use App\Models\Response;
 use App\Models\Survey;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Notifications\PointsEarnedNotification;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,6 +73,8 @@ class ResponseController extends Controller
                 $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
                 $lockedUser->increment('wallet_balance', 1);
 
+                $lockedUser->notify(new PointsEarnedNotification($survey->title));
+
                 WalletTransaction::create([
                     'user_id' => $user->id,
                     'professor_id' => null,
@@ -90,8 +93,7 @@ class ResponseController extends Controller
                 ->with('error', 'You have already submitted a response to this survey.');
         }
 
-        return redirect()->route('surveys.index')
-            ->with('success', '+1 pt added to your Wallet!');
+        return redirect()->route('surveys.index');
     }
 
     public function results(Request $request, Survey $survey): View

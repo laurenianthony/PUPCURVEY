@@ -17,6 +17,34 @@
     @if ($restricted)
         <p class="panel muted">Survey creation is restricted for your account.</p>
     @endif
+
+    <form method="GET" action="{{ route('inbox.index') }}" class="panel stack" aria-label="Filter my surveys">
+        <div class="fields">
+            <label class="field">
+                <span>Approval status</span>
+                <select name="approval">
+                    <option value="">All approval statuses</option>
+                    <option value="approved" @selected(request('approval') === 'approved')>Approved</option>
+                    <option value="pending" @selected(request('approval') === 'pending')>Pending review</option>
+                    <option value="rejected" @selected(request('approval') === 'rejected')>Rejected</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Survey state</span>
+                <select name="state">
+                    <option value="">All states</option>
+                    <option value="open" @selected(request('state') === 'open')>Open</option>
+                    <option value="closed" @selected(request('state') === 'closed')>Closed</option>
+                    <option value="quota_reached" @selected(request('state') === 'quota_reached')>Quota reached</option>
+                </select>
+            </label>
+        </div>
+        <div class="row">
+            <button class="btn gold" type="submit">Apply filters</button>
+            <a class="btn secondary" href="{{ route('inbox.index') }}">Clear filters</a>
+        </div>
+    </form>
+
     <div class="stack">
         @forelse ($surveys as $survey)
             @php
@@ -54,6 +82,13 @@
                             @csrf
                             @method('PATCH')
                             <button class="inbox-link" type="submit">{{ $survey->is_closed ? 'Reopen survey' : 'Close survey' }}</button>
+                        </form>
+                    @endif
+                    @if ($survey->responses_count === 0)
+                        <form method="POST" action="{{ route('surveys.destroy', $survey) }}" onsubmit="return confirm('Delete this survey permanently?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="inbox-link" type="submit">Delete survey</button>
                         </form>
                     @endif
                 </div>
