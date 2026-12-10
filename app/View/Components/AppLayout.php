@@ -12,6 +12,7 @@ class AppLayout extends Component
      */
     public function render(): View
     {
+        // Render the main authenticated application layout.
         return view('layouts.app');
     }
 }

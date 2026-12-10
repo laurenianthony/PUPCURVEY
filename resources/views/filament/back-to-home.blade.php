@@ -1,1 +1,1 @@
-<x-filament::link :href="route('home')">Back to PUPulse home</x-filament::link>
+<x-filament::link :href="route('home')">Back to PUPCurvey home</x-filament::link>

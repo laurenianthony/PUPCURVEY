@@ -1,12 +1,19 @@
 @import "./brand.css";
 
+/* Core layout styling for the Filament admin body. */
 .fi-body {
     --card-hover: var(--maroon);
     font-family: var(--student-font);
     background: var(--canvas);
+    background-image: radial-gradient(ellipse at 92% 0, rgb(212 175 55 / 8%), transparent 32rem);
     color: var(--ink);
 }
-.fi-body :is(button, input, select, textarea, .fi-btn) { font-family: var(--student-font); }
+
+.fi-body :is(button, input, select, textarea, .fi-btn) {
+    font-family: var(--student-font);
+}
+
+/* Dark mode variable overrides for the admin panel. */
 .dark .fi-body {
     --card-border: #92555d;
     --card-hover: #bf7781;
@@ -16,17 +23,57 @@
     --ink: #fff5f4;
     --muted: #d8c9cf;
 }
-.fi-body .fi-sidebar-header, .fi-body .fi-topbar > nav {
+
+/* Base styling for the top bar and sidebar header. */
+.fi-body .fi-sidebar-header,
+.fi-body .fi-topbar>nav {
+    position: relative;
     color: white;
     background: var(--maroon);
-    border-bottom: 3px solid var(--gold);
+    border-bottom: 0;
     box-shadow: none;
 }
-.fi-topbar-open-sidebar-btn svg, .fi-topbar-close-sidebar-btn svg { color: white; }
-.admin-mobile-brand { color: white; }
-@media (min-width: 1024px) { .admin-mobile-brand { display: none; } }
-.admin-brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; }
-.fi-sidebar-header .fi-logo, .fi-topbar .fi-logo { color: white; }
+
+/* Gold gradient border along the bottom edge of the header. */
+.fi-body .fi-sidebar-header::after,
+.fi-body .fi-topbar>nav::after {
+    position: absolute;
+    inset-inline: clamp(1rem, 3vw, 3rem);
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgb(212 175 55 / 76%) 18%, #d4af37 50%, rgb(212 175 55 / 76%) 82%, transparent);
+    content: "";
+    pointer-events: none;
+}
+
+.fi-topbar-open-sidebar-btn svg,
+.fi-topbar-close-sidebar-btn svg {
+    color: white;
+}
+
+.admin-mobile-brand {
+    color: white;
+}
+
+@media (min-width: 1024px) {
+    .admin-mobile-brand {
+        display: none;
+    }
+}
+
+/* Layout for the admin brand logo and label. */
+.admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: inherit;
+}
+
+.fi-sidebar-header .fi-logo,
+.fi-topbar .fi-logo {
+    color: #f0d16b;
+}
+
 .admin-brand-label {
     border-inline-start: 1px solid currentColor;
     padding-inline-start: .75rem;
@@ -34,37 +81,213 @@
     line-height: 1.25;
     font-weight: 600;
 }
-.fi-body .fi-sidebar-nav { background: var(--paper); }
-.fi-sidebar-item-active .fi-sidebar-item-button { background: #f8eaea; box-shadow: inset 3px 0 var(--gold); }
-.fi-sidebar-item-active :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) { color: var(--maroon); }
-.fi-body .fi-header-heading { color: var(--ink); font-size: clamp(2rem, 4vw, 2.95rem); letter-spacing: -.048em; }
-.fi-body :is(h1, h2, h3, h4, .fi-header-heading, .fi-section-header-heading, .fi-simple-header-heading) { font-family: var(--heading-font); }
-.fi-body :is(.fi-ta-ctn, .fi-section, .fi-wi-stats-overview-stat), .campus-review, .campus-tools a {
+
+.fi-body .fi-sidebar-nav {
+    background: var(--paper);
+}
+
+/* Highlight the active sidebar item with a gold inset border. */
+.fi-sidebar-item-active .fi-sidebar-item-button {
+    background: #f8eaea;
+    box-shadow: inset 3px 0 var(--gold);
+}
+
+.fi-sidebar-item-active :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
+    color: var(--maroon);
+}
+
+.fi-body .fi-header-heading {
+    color: var(--ink);
+    font-size: clamp(2rem, 4vw, 2.95rem);
+    letter-spacing: -.048em;
+}
+
+.fi-body :is(h1, h2, h3, h4, .fi-header-heading, .fi-section-header-heading, .fi-simple-header-heading) {
+    font-family: var(--heading-font);
+}
+
+/* Card and section styling with subtle shadows and gold borders. */
+.fi-body :is(.fi-ta-ctn, .fi-section, .fi-wi-stats-overview-stat),
+.campus-tools a {
     border: 1px solid rgb(212 175 55 / 38%);
     border-radius: .9rem;
     background: var(--paper);
     box-shadow: 0 .45rem 1.4rem rgb(42 9 23 / 6%), inset 0 1px 0 rgb(255 255 255 / 70%);
 }
-.fi-body .fi-input-wrp, .fi-body .fi-btn { border-radius: .7rem; }
-.fi-body .fi-input-wrp:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
-.fi-body .fi-btn.fi-color-primary { border: 1px solid #A52A2A; background-color: #800000; color: white; }
-.fi-body .fi-btn.fi-color-primary:hover { background-color: #950d1a; border-color: var(--gold); }
-.campus-review, .campus-tools a { padding: clamp(1.15rem, 3.3vw, 1.9rem); }
-.campus-review { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-.campus-review h2, .campus-tools strong { color: var(--ink); font-family: var(--heading-font); font-size: 1.45rem; font-weight: 700; letter-spacing: -.025em; }
-.campus-review p, .campus-tools span { color: var(--muted); margin-top: .35rem; }
-.campus-review a { padding: .65rem 1.05rem; border: 1px solid #A52A2A; border-radius: .7rem; background-color: #800000; color: white; font-family: var(--student-font); font-weight: 650; }
-.campus-review a:hover { background-color: #950d1a; border-color: var(--gold); }
-.campus-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
-.campus-tools a { display: grid; align-content: start; }
-.campus-tools a:hover, .fi-body a.fi-wi-stats-overview-stat:hover { border-color: var(--card-hover); box-shadow: 0 3px 10px #4612200d; }
-.campus-review a:focus-visible, .campus-tools a:focus-visible { outline: 3px solid #926e10; outline-offset: 3px; }
+
+.fi-body .fi-input-wrp,
+.fi-body .fi-btn {
+    border-radius: .7rem;
+}
+
+.fi-body .fi-input-wrp:focus-within {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Primary button styling using PUP maroon. */
+.fi-body .fi-btn.fi-color-primary {
+    border: 1px solid #A52A2A;
+    background-color: #800000;
+    color: white;
+}
+
+.fi-body .fi-btn.fi-color-primary:hover {
+    background-color: #950d1a;
+    border-color: var(--gold);
+}
+
+/* Styling for quick-access campus tool links. */
+.campus-tools a {
+    padding: clamp(1.15rem, 3.3vw, 1.9rem);
+}
+
+.campus-tools strong {
+    color: var(--ink);
+    font-family: var(--heading-font);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.campus-tool-copy {
+    display: grid;
+    min-width: 0;
+    gap: .3rem;
+}
+
+.campus-tool-copy>span {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.campus-tool-icon {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 1px solid rgb(212 175 55 / 45%);
+    border-radius: .85rem;
+    background: linear-gradient(135deg, #fff1ce, #fffaf0);
+    color: #6a1428;
+}
+
+.campus-tool-icon .icon {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.campus-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+}
+
+.campus-tools a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    column-gap: .9rem;
+}
+
+/* Hover states for campus tool links and stat cards. */
+.campus-tools a:hover,
+.fi-body a.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--card-hover);
+    box-shadow: 0 .75rem 1.7rem rgb(70 18 32 / 12%);
+}
+
+.campus-tools a:focus-visible {
+    outline: 3px solid #926e10;
+    outline-offset: 3px;
+}
+
+/* Styling for dashboard statistics overview cards. */
+.fi-body .fi-wi-stats-overview-stat {
+    position: relative;
+    min-height: 9.2rem;
+    overflow: hidden;
+    text-align: center;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.fi-body .fi-wi-stats-overview-stat::before {
+    position: absolute;
+    inset: 0 1.2rem auto;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #d4af37 20%, #f0d16b 50%, #d4af37 80%, transparent);
+    content: "";
+}
+
+.fi-body .fi-wi-stats-overview-stat :is(.fi-wi-stats-overview-stat-label, .fi-wi-stats-overview-stat-value, .fi-wi-stats-overview-stat-description) {
+    text-align: center;
+}
+
+.fi-body .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-icon {
+    margin-inline: auto;
+    color: #80600e;
+}
+
+.fi-body .fi-wi-stats-overview-stat-label {
+    color: #44373c;
+    font-weight: 700;
+}
+
+.fi-body .fi-wi-stats-overview-stat-value {
+    color: #241e22;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.fi-body .fi-wi-stats-overview-stat-description {
+    color: #675e62;
+}
+
+/* Dark mode overrides for stat cards and icons. */
+.dark .fi-body .fi-wi-stats-overview-stat-label {
+    color: #f5e9ec;
+}
+
+.dark .fi-body .fi-wi-stats-overview-stat-value {
+    color: #fff8f8;
+}
+
+.dark .fi-body .fi-wi-stats-overview-stat-description {
+    color: #decfd4;
+}
+
+.dark .fi-body .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-icon {
+    color: #f0d16b;
+}
+
+.dark .campus-tool-icon {
+    background: linear-gradient(135deg, #4b222c, #38232a);
+    color: #f0d16b;
+}
+
+.dark .fi-body .fi-sidebar-item-active .fi-sidebar-item-button {
+    background: #4b222c;
+    box-shadow: inset 3px 0 var(--gold);
+}
+
+.dark .fi-body .fi-sidebar-item-active :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
+    color: #ffe8a6;
+}
+
+.campus-tools span {
+    line-height: 1.5;
+}
+
+/* Styling for the custom Filament authentication screens. */
 .fi-body .fi-simple-layout {
     background: var(--account-art);
     background-position: center;
     background-repeat: no-repeat, no-repeat;
     background-size: cover;
 }
+
 .fi-body .fi-simple-main {
     width: min(33rem, calc(100% - 2rem));
     padding: clamp(1.45rem, 4vw, 2.55rem);
@@ -74,18 +297,38 @@
     color: #fffaf7;
     box-shadow: 0 1.4rem 4.5rem #1f051459;
 }
-.fi-body .fi-simple-main :is(.fi-simple-header-heading, .fi-fo-field-wrp-label, .fi-checkbox-label) { color: #fffaf7; }
-.fi-body .fi-simple-main a:not(.fi-btn) { color: #fff0be; }
-.fi-body .fi-simple-main a:not(.fi-btn) * { color: inherit; }
-.fi-body .fi-simple-main .fi-fo-field-wrp-label > span { color: #fffaf7; }
-.fi-body .fi-simple-main .fi-input-wrp { background: rgb(255 249 247 / 94%); color: #291b21; }
-.fi-body .fi-simple-main input { color: #291b21; }
+
+.fi-body .fi-simple-main :is(.fi-simple-header-heading, .fi-fo-field-wrp-label, .fi-checkbox-label) {
+    color: #fffaf7;
+}
+
+.fi-body .fi-simple-main a:not(.fi-btn) {
+    color: #fff0be;
+}
+
+.fi-body .fi-simple-main a:not(.fi-btn) * {
+    color: inherit;
+}
+
+.fi-body .fi-simple-main .fi-fo-field-wrp-label>span {
+    color: #fffaf7;
+}
+
+.fi-body .fi-simple-main .fi-input-wrp {
+    background: rgb(255 249 247 / 94%);
+    color: #291b21;
+}
+
+.fi-body .fi-simple-main input {
+    color: #291b21;
+}
+
 .fi-body .fi-simple-main .fi-fo-field-wrp-error-message {
     display: block;
     margin-top: .45rem;
     padding: .5rem .65rem;
     border: 1px solid rgb(255 176 176 / 68%);
-    border-inline-start: .22rem solid #fecaca;
+    border-inline-start: .22rem solid #f0d16b;
     border-radius: .45rem;
     background: rgb(92 11 30 / 78%);
     color: #fff1f1;
@@ -93,21 +336,64 @@
     font-weight: 650;
     line-height: 1.4;
 }
+
 .fi-body .fi-simple-main a.fi-link.admin-forgot-link,
-.fi-body .fi-simple-main a.fi-link.admin-forgot-link > span { color: #e99ba4; text-decoration: underline; text-underline-offset: .2em; }
+.fi-body .fi-simple-main a.fi-link.admin-forgot-link>span {
+    color: #e99ba4;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
 .fi-body .fi-simple-main a.fi-link.admin-forgot-link:hover,
-.fi-body .fi-simple-main a.fi-link.admin-forgot-link:hover > span { color: #ffc0c6; }
-.fi-body .fi-simple-main .fi-form-actions .fi-btn { width: calc(100% + .75rem); min-height: 3.05rem; margin-inline: -.375rem; }
-.fi-body .admin-reset-login { margin: .55rem 0 0; text-align: center; }
-.fi-body .admin-reset-login a { color: #f0d16b; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
-.fi-body .admin-reset-login a:hover { color: #ffe7a0; }
-.fi-simple-header .fi-simple-header-heading { font-family: var(--heading-font); font-size: clamp(2.15rem, 5vw, 3.05rem); letter-spacing: -.055em; }
+.fi-body .fi-simple-main a.fi-link.admin-forgot-link:hover>span {
+    color: #ffc0c6;
+}
+
+.fi-body .fi-simple-main .fi-form-actions .fi-btn {
+    width: calc(100% + .75rem);
+    min-height: 3.05rem;
+    margin-inline: -.375rem;
+}
+
+.fi-body .admin-reset-login {
+    margin: .55rem 0 0;
+    text-align: center;
+}
+
+.fi-body .admin-reset-login a {
+    color: #f0d16b;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.fi-body .admin-reset-login a:hover {
+    color: #ffe7a0;
+}
+
+.fi-simple-header .fi-simple-header-heading {
+    font-family: var(--heading-font);
+    font-size: clamp(2.15rem, 5vw, 3.05rem);
+    letter-spacing: -.055em;
+}
+
+/* Apply glassmorphism effect to the auth screen if supported. */
 @supports (backdrop-filter: blur(1px)) {
-    .fi-body .fi-simple-main { background: var(--account-glass); backdrop-filter: blur(22px) saturate(1.18); }
+    .fi-body .fi-simple-main {
+        background: var(--account-glass);
+        backdrop-filter: blur(22px) saturate(1.18);
+    }
 }
+
+/* Fallback styles for reduced transparency preferences. */
 @media (prefers-reduced-transparency: reduce) {
-    .fi-body .fi-simple-main { background: #58152d; backdrop-filter: none; }
+    .fi-body .fi-simple-main {
+        background: #58152d;
+        backdrop-filter: none;
+    }
 }
+
+/* Mobile layout adjustments. */
 @media (max-width: 42rem) {
     .fi-body {
         background-color: #3d081e;
@@ -117,14 +403,24 @@
         background-size: cover, auto min(100svh, 220vw);
         background-attachment: fixed, fixed;
     }
+
     .fi-body .fi-simple-layout {
         background-image: var(--account-art-mobile);
         background-position: center, center;
         background-repeat: no-repeat, no-repeat;
         background-size: cover, auto min(100svh, 220vw);
     }
+
     .fi-body .fi-simple-main {
         width: min(33rem, calc(100% - 1rem));
         padding: 1.25rem;
+    }
+
+    .campus-tools a {
+        column-gap: .75rem;
+    }
+
+    .campus-tools strong {
+        font-size: 1.15rem;
     }
 }

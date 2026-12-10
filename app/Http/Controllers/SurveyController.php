@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Resources\SurveyReviewResource;
 use App\Models\Survey;
+use App\Support\AdminQueueNotification;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SurveyController extends Controller
 {
+    // Include the trait to enable the authorize() method for permission checks.
+    use AuthorizesRequests;
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -17,8 +23,8 @@ class SurveyController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'program' => ['nullable', 'in:ALL,BTLED,BSIT,BSENT'],
             'year_level' => ['nullable', 'in:ALL,1,2,3,4'],
-            'status' => ['nullable', 'in:unanswered,answered'],
-            'availability' => ['nullable', 'in:open,closed'],
+            'status' => ['nullable', 'in:all,unanswered,answered'],
+            'availability' => ['nullable', 'in:all,open,closed'],
             'sort' => ['nullable', 'in:latest,deadline,almost_full'],
         ]);
 
@@ -48,15 +54,31 @@ class SurveyController extends Controller
             $query->orWhereJsonContains('target_year_levels', 'ALL');
         });
 
+        // Count surveys that are currently open and available to the user.
+        $availableSurveyCount = (clone $query)
+            ->where('is_closed', false)
+            ->where(fn(Builder $query) => $query
+                ->whereNull('deadline_at')
+                ->orWhere('deadline_at', '>', now()))
+            ->where(fn(Builder $query) => $query
+                ->whereNull('target_respondents')
+                ->orWhereRaw('(SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) < surveys.target_respondents'))
+            ->count();
+
+        // Count how many surveys the user has already answered.
+        $completedSurveyCount = $user->responses()->count();
+
+        // Apply the search filter.
         if (filled($filters['search'] ?? null)) {
             $search = mb_strtolower($filters['search']);
             $query->where(function (Builder $query) use ($search): void {
-                $pattern = '%'.$search.'%';
+                $pattern = '%' . $search . '%';
                 $query->whereRaw('LOWER(title) LIKE ?', [$pattern])
                     ->orWhereRaw('LOWER(description) LIKE ?', [$pattern]);
             });
         }
 
+        // Apply the program filter.
         if (filled($filters['program'] ?? null)) {
             $program = $filters['program'];
             $query->where(function (Builder $query) use ($program): void {
@@ -68,6 +90,7 @@ class SurveyController extends Controller
             });
         }
 
+        // Apply the year level filter.
         if (filled($filters['year_level'] ?? null)) {
             $yearLevel = $filters['year_level'];
             $query->where(function (Builder $query) use ($yearLevel): void {
@@ -83,21 +106,23 @@ class SurveyController extends Controller
             });
         }
 
+        // Filter by whether the user has answered the survey or not.
         $status = $filters['status'] ?? 'unanswered';
         if ($status === 'unanswered') {
-            $query->whereDoesntHave('responses', fn (Builder $responses) => $responses->where('user_id', $user->id));
+            $query->whereDoesntHave('responses', fn(Builder $responses) => $responses->where('user_id', $user->id));
         } elseif ($status === 'answered') {
-            $query->whereHas('responses', fn (Builder $responses) => $responses->where('user_id', $user->id));
+            $query->whereHas('responses', fn(Builder $responses) => $responses->where('user_id', $user->id));
         }
 
+        // Filter by whether the survey is still open or already closed.
         $now = now();
         $availability = $filters['availability'] ?? 'open';
         if ($availability === 'open') {
             $query->where('is_closed', false)
-                ->where(fn (Builder $query) => $query
+                ->where(fn(Builder $query) => $query
                     ->whereNull('deadline_at')
                     ->orWhere('deadline_at', '>', $now))
-                ->where(fn (Builder $query) => $query
+                ->where(fn(Builder $query) => $query
                     ->whereNull('target_respondents')
                     ->orWhereRaw('(SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) < surveys.target_respondents'));
         } elseif ($availability === 'closed') {
@@ -111,6 +136,7 @@ class SurveyController extends Controller
             });
         }
 
+        // Apply the sort order.
         match ($filters['sort'] ?? 'latest') {
             'deadline' => $query->orderByRaw('deadline_at IS NULL, deadline_at ASC'),
             'almost_full' => $query
@@ -121,11 +147,12 @@ class SurveyController extends Controller
 
         $surveys = $query->paginate(12)->withQueryString();
 
-        return view('surveys.index', compact('surveys'));
+        return view('surveys.index', compact('surveys', 'availableSurveyCount', 'completedSurveyCount'));
     }
 
     public function mySurveys(Request $request): View
     {
+        // Fetch all surveys created by the authenticated user.
         $surveys = $request->user()->surveys()->withCount('responses')->latest()->get();
 
         return view('inbox.my-surveys', compact('surveys'));
@@ -133,6 +160,7 @@ class SurveyController extends Controller
 
     public function edit(Request $request, Survey $survey): View
     {
+        // Ensure only the creator can edit the survey.
         abort_if($survey->user_id !== $request->user()->id, 403);
 
         return view('surveys.edit', compact('survey'));
@@ -142,16 +170,19 @@ class SurveyController extends Controller
     {
         $user = $request->user();
 
+        // Redirect if the survey is no longer accepting responses.
         if (! $survey->isAcceptingResponses()) {
             return redirect()->route('surveys.index')
                 ->with('error', 'This survey is closed or no longer accepting responses.');
         }
 
+        // Redirect if the user is not eligible based on program or year level.
         if (! $survey->isEligibleUser($user)) {
             return redirect()->route('surveys.index')
                 ->with('error', 'You do not meet the target Program or Year Level requirements for this survey.');
         }
 
+        // Redirect if the user has already submitted an answer.
         if ($survey->responses()->where('user_id', $user->id)->exists()) {
             return redirect()->route('surveys.index')
                 ->with('error', 'You have already answered this survey.');
@@ -162,10 +193,11 @@ class SurveyController extends Controller
 
     public function create(Request $request): View|RedirectResponse
     {
+        // Enforce the limit of 2 active or pending surveys per user.
         $activeCount = $request->user()->surveys()
-            ->where(fn ($query) => $query
+            ->where(fn($query) => $query
                 ->where('status', 'pending_review')
-                ->orWhere(fn ($subquery) => $subquery
+                ->orWhere(fn($subquery) => $subquery
                     ->where('status', 'approved')
                     ->where('is_closed', false)))
             ->count();
@@ -180,10 +212,11 @@ class SurveyController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // Enforce the limit of 2 active or pending surveys per user.
         $activeCount = $request->user()->surveys()
-            ->where(fn ($query) => $query
+            ->where(fn($query) => $query
                 ->where('status', 'pending_review')
-                ->orWhere(fn ($subquery) => $subquery
+                ->orWhere(fn($subquery) => $subquery
                     ->where('status', 'approved')
                     ->where('is_closed', false)))
             ->count();
@@ -193,6 +226,7 @@ class SurveyController extends Controller
                 ->with('error', 'You can only have up to 2 active or pending surveys at a time.');
         }
 
+        // Validate the new survey data.
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -207,7 +241,8 @@ class SurveyController extends Controller
             'collect_respondent_info' => ['boolean'],
         ]);
 
-        $request->user()->surveys()->create([
+        // Create the survey with a pending review status.
+        $survey = $request->user()->surveys()->create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'target_programs' => $validated['target_programs'],
@@ -221,14 +256,26 @@ class SurveyController extends Controller
             'is_closed' => false,
         ]);
 
-        return redirect()->route('inbox.my-surveys')
-            ->with('success', 'Survey submitted for Admin approval!');
+        // Send a real-time notification to the admin panel for moderation.
+        AdminQueueNotification::send(
+            title: 'Survey awaiting moderation',
+            body: "{$request->user()->name} submitted \"{$survey->title}\" for publication review.",
+            url: SurveyReviewResource::getUrl(parameters: [
+                'tableFilters' => ['status' => ['value' => 'pending_review']],
+            ], panel: 'admin'),
+            actionLabel: 'Review survey',
+            icon: 'heroicon-o-clipboard-document-check',
+        );
+
+        return redirect()->route('inbox.my-surveys');
     }
 
     public function update(Request $request, Survey $survey): RedirectResponse
     {
+        // Ensure only the creator can update the survey.
         abort_if($survey->user_id !== $request->user()->id, 403);
 
+        // Validate the updated survey data.
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -243,6 +290,7 @@ class SurveyController extends Controller
             'collect_respondent_info' => ['boolean'],
         ]);
 
+        // Update the survey record.
         $survey->update([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
@@ -255,29 +303,27 @@ class SurveyController extends Controller
             'collect_respondent_info' => $validated['collect_respondent_info'] ?? false,
         ]);
 
-        return redirect()->route('inbox.my-surveys')
-            ->with('success', 'Survey updated and changes are live!');
+        return redirect()->route('inbox.my-surveys');
     }
 
     public function destroy(Survey $survey): RedirectResponse
     {
+        // Authorize the deletion based on the survey policy.
         $this->authorize('delete', $survey);
 
         $survey->delete();
 
-        return redirect()->route('inbox.my-surveys')
-            ->with('success', 'Survey deleted.');
+        return redirect()->route('inbox.my-surveys');
     }
 
     public function toggleClose(Request $request, Survey $survey): RedirectResponse
     {
+        // Authorize the close/open action based on the survey policy.
         $this->authorize('close', $survey);
 
+        // Toggle the closed status of the survey.
         $survey->update(['is_closed' => ! $survey->is_closed]);
 
-        return redirect()->back()->with(
-            'success',
-            $survey->is_closed ? 'Survey closed.' : 'Survey reopened.',
-        );
+        return redirect()->back();
     }
 }

@@ -13,12 +13,15 @@ class EmailVerificationNotificationController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Redirect already verified users away from the verification prompt.
         if ($request->user()->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
+        // Trigger the email verification notification for the current user.
         $request->user()->sendEmailVerificationNotification();
 
+        // Return to the previous page with a status message confirming the email was sent.
         return back()->with('status', 'verification-link-sent');
     }
 }

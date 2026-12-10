@@ -3,7 +3,7 @@
     <header class="page-head">
         <div>
             <h1>Wallet</h1>
-            <p class="lead">Earn one point for every survey you complete.</p>
+            <p class="lead">Your points are earned by completing surveys and can be redeemed with a professor.</p>
         </div>
     </header>
     <div class="stack">
@@ -12,7 +12,10 @@
             <p><strong>{{ number_format($user->wallet_balance) }}</strong> {{ $user->wallet_balance === 1 ? 'point' : 'points' }}</p>
         </section>
         <section class="panel stack">
-            <h2>Redeem points</h2>
+            <div class="section-heading">
+                <span class="section-icon"><x-ui-icon name="wallet" class="icon" /></span>
+                <div><h2>Redeem points</h2><p class="muted">Choose a professor and the number of points to redeem.</p></div>
+            </div>
             @if ($user->status === 'restricted')
                 <p class="muted">Point redemption is restricted for your account.</p>
             @elseif ($user->wallet_balance < 1)
@@ -32,10 +35,12 @@
                                     <option value="{{ $professor->id }}" @selected((string) old('professor_id') === (string) $professor->id)>{{ $professor->name }}</option>
                                 @endforeach
                             </select>
+                            @error('professor_id')<span class="field-error">{{ $message }}</span>@enderror
                         </label>
                         <label class="field">
                             Points to redeem
                             <input type="number" name="points" inputmode="numeric" min="1" max="{{ $user->wallet_balance }}" step="1" value="{{ old('points', 1) }}" required>
+                            @error('points')<span class="field-error">{{ $message }}</span>@enderror
                         </label>
                     </div>
                     <div><button class="btn" type="submit">Redeem points</button></div>
@@ -43,7 +48,10 @@
             @endif
         </section>
         <section class="panel stack">
-            <h2>Transaction history</h2>
+            <div class="section-heading">
+                <span class="section-icon"><x-ui-icon name="inbox" class="icon" /></span>
+                <div><h2>Transaction history</h2><p class="muted">A clear record of points earned and redeemed.</p></div>
+            </div>
             @if ($transactions->isEmpty())
                 <p class="muted">Your earnings and redemptions will appear here.</p>
             @else
@@ -51,8 +59,13 @@
                     @foreach ($transactions as $transaction)
                         <li class="inbox-split">
                             <div>
-                                <strong>{{ $transaction->description ?: str($transaction->type)->headline() }}</strong>
-                                <p class="meta">{{ str($transaction->type === 'prof_redemption' ? 'professor_redemption' : $transaction->type)->headline() }} · {{ $transaction->created_at?->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT</p>
+                                @if ($transaction->type === 'prof_redemption')
+                                    <strong>Point redemption</strong>
+                                    <p class="meta">Redeemed with {{ $transaction->professor?->name ?? 'Professor no longer listed' }} · {{ $transaction->created_at?->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT</p>
+                                @else
+                                    <strong>{{ $transaction->description ?: str($transaction->type)->headline() }}</strong>
+                                    <p class="meta">{{ str($transaction->type)->headline() }} · {{ $transaction->created_at?->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT</p>
+                                @endif
                             </div>
                             <span class="pill inbox-amount">{{ $transaction->amount > 0 ? '+' : '' }}{{ $transaction->amount }} {{ abs($transaction->amount) === 1 ? 'pt' : 'pts' }}</span>
                         </li>

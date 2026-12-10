@@ -16,6 +16,7 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): View
     {
+        // Render the form where users request a password reset link.
         return view('auth.forgot-password');
     }
 
@@ -26,20 +27,20 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validate the provided email address.
         $request->validate([
             'email' => ['required', 'email'],
         ]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
+        // The password broker creates an expiring token and sends Laravel's reset notification.
         $status = Password::sendResetLink(
             $request->only('email')
         );
 
+        // Redirect back with a success message or display the validation error.
         return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+            ? back()->with('status', __($status))
+            : back()->withInput($request->only('email'))
+            ->withErrors(['email' => __($status)]);
     }
 }

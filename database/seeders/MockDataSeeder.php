@@ -3,405 +3,521 @@
 namespace Database\Seeders;
 
 use App\Models\Professor;
-use App\Models\Response;
 use App\Models\Survey;
 use App\Models\User;
-use App\Models\WalletTransaction;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class MockDataSeeder extends Seeder
 {
+    // Define the list of professors to be seeded.
+    private const PROFESSORS = [
+        ['name' => 'Prof. Agnes Recaña', 'email' => 'agnes@pupcurvey.test'],
+        ['name' => 'Prof. Jed Malveda', 'email' => 'jed@pupcurvey.test'],
+        ['name' => 'Prof. Joshua Leones', 'email' => 'joshua@pupcurvey.test'],
+        ['name' => 'Prof. Reynan Baclle', 'email' => 'reynan@pupcurvey.test'],
+        ['name' => 'Prof. Rannard San Gabriel', 'email' => 'rannard@pupcurvey.test'],
+    ];
+
+    // Titles of old sample surveys that need to be marked as demo data.
+    private const LEGACY_SAMPLE_TITLES = [
+        'PUP Calauan Campus Wi-Fi & Laboratory Facilities Feedback',
+        'BSIT Capstone Project Readiness & Tech Stack Survey',
+        'Student Council Intramurals 2026 T-Shirt Sizing',
+    ];
+
+    // Define the structure and content of sample surveys per program.
+    private const SAMPLE_SURVEYS = [
+        'BSIT' => [
+            [
+                'title' => 'BSIT Sample: Learning Routines and Digital Study Tools',
+                'description' => 'Sample survey for interface preview only. This is not an official PUP study.',
+                'sections' => [
+                    [
+                        'id' => 'study-routines',
+                        'title' => 'Study routines',
+                        'description' => 'Share general study habits without including personal or sensitive information.',
+                        'questions' => [
+                            [
+                                'id' => 'study-schedule',
+                                'type' => 'multiple_choice',
+                                'label' => 'How often do you set a study schedule for your computing subjects?',
+                                'required' => true,
+                                'options' => ['Every week', 'Sometimes', 'Rarely', 'Never'],
+                            ],
+                            [
+                                'id' => 'study-tools',
+                                'type' => 'checkboxes',
+                                'label' => 'Which tools do you use to organize coursework?',
+                                'required' => false,
+                                'options' => ['Calendar', 'Task list', 'Learning platform', 'Code repository', 'None'],
+                            ],
+                            [
+                                'id' => 'study-confidence',
+                                'type' => 'linear_scale',
+                                'label' => 'How confident are you about keeping up with weekly coursework?',
+                                'required' => true,
+                                'min' => 1,
+                                'max' => 5,
+                                'min_label' => 'Not confident',
+                                'max_label' => 'Very confident',
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'study-support',
+                        'title' => 'Learning support',
+                        'description' => 'Identify resources that could make independent study easier.',
+                        'questions' => [
+                            [
+                                'id' => 'support-priority',
+                                'type' => 'dropdown',
+                                'label' => 'Which resource would be most useful to you?',
+                                'required' => true,
+                                'options' => ['More guided examples', 'Peer study sessions', 'Recorded lessons', 'Practice exercises'],
+                            ],
+                            [
+                                'id' => 'support-idea',
+                                'type' => 'short_answer',
+                                'label' => 'What is one practical improvement you would suggest?',
+                                'required' => false,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'BSIT Sample: Computer Laboratory Access and Project Readiness',
+                'description' => 'Demonstration content for the BSIT survey feed; responses are not collected as real research.',
+                'sections' => [[
+                    'id' => 'lab-access',
+                    'title' => 'Laboratory access',
+                    'description' => 'Think about general access to computers and study spaces.',
+                    'questions' => [
+                        [
+                            'id' => 'lab-frequency',
+                            'type' => 'multiple_choice',
+                            'label' => 'How often do you use a campus computer laboratory for coursework?',
+                            'required' => true,
+                            'options' => ['Several times a week', 'About once a week', 'A few times a month', 'Never'],
+                        ],
+                        [
+                            'id' => 'lab-activities',
+                            'type' => 'checkboxes',
+                            'label' => 'What do you usually work on in a laboratory?',
+                            'required' => false,
+                            'options' => ['Programming exercises', 'Group projects', 'Research', 'Online learning', 'Other coursework'],
+                        ],
+                        [
+                            'id' => 'lab-priority',
+                            'type' => 'dropdown',
+                            'label' => 'Which improvement would help your project work most?',
+                            'required' => true,
+                            'options' => ['Reliable internet', 'Updated software', 'More available workstations', 'Longer access hours'],
+                        ],
+                    ],
+                ]],
+            ],
+            [
+                'title' => 'BSIT Sample: Use of AI Tools in Introductory Programming',
+                'description' => 'A clearly marked sample about learning preferences, not an assessment of individual students.',
+                'sections' => [[
+                    'id' => 'ai-learning',
+                    'title' => 'Learning preferences',
+                    'description' => 'Answer about your general experience. Do not enter account names or private data.',
+                    'questions' => [
+                        [
+                            'id' => 'ai-use',
+                            'type' => 'multiple_choice',
+                            'label' => 'How often do you use AI tools while studying programming?',
+                            'required' => true,
+                            'options' => ['Often', 'Sometimes', 'Once or twice', 'Never'],
+                        ],
+                        [
+                            'id' => 'ai-tasks',
+                            'type' => 'checkboxes',
+                            'label' => 'For which learning tasks might you use such tools?',
+                            'required' => false,
+                            'options' => ['Explaining concepts', 'Reviewing errors', 'Generating practice questions', 'Planning code', 'I do not use them'],
+                        ],
+                        [
+                            'id' => 'ai-guidance',
+                            'type' => 'paragraph',
+                            'label' => 'What guidance would help students use learning tools responsibly?',
+                            'required' => false,
+                        ],
+                    ],
+                ]],
+            ],
+        ],
+        'BTLED' => [
+            [
+                'title' => 'BTLED Sample: Digital Teaching Resources in Coursework',
+                'description' => 'Sample content for previewing a BTLED survey. It does not represent an official campus study.',
+                'sections' => [[
+                    'id' => 'teaching-resources',
+                    'title' => 'Teaching resources',
+                    'description' => 'Consider the digital materials you use when preparing learning activities.',
+                    'questions' => [
+                        [
+                            'id' => 'resource-types',
+                            'type' => 'checkboxes',
+                            'label' => 'Which digital resources do you use for lesson preparation?',
+                            'required' => false,
+                            'options' => ['Presentation slides', 'Learning videos', 'Online quizzes', 'Digital worksheets', 'Interactive activities'],
+                        ],
+                        [
+                            'id' => 'resource-frequency',
+                            'type' => 'multiple_choice',
+                            'label' => 'How often do you include a digital resource in a teaching activity?',
+                            'required' => true,
+                            'options' => ['Every activity', 'Most activities', 'Some activities', 'Not yet'],
+                        ],
+                        [
+                            'id' => 'resource-confidence',
+                            'type' => 'linear_scale',
+                            'label' => 'How confident are you in choosing a resource for a lesson objective?',
+                            'required' => true,
+                            'min' => 1,
+                            'max' => 5,
+                            'min_label' => 'Not confident',
+                            'max_label' => 'Very confident',
+                        ],
+                    ],
+                ]],
+            ],
+            [
+                'title' => 'BTLED Sample: Lesson-Planning Confidence and Microteaching',
+                'description' => 'Demonstration survey for exploring lesson preparation and practice-teaching support.',
+                'sections' => [
+                    [
+                        'id' => 'lesson-planning',
+                        'title' => 'Lesson planning',
+                        'description' => 'Reflect on the steps involved in planning a lesson.',
+                        'questions' => [
+                            [
+                                'id' => 'planning-step',
+                                'type' => 'dropdown',
+                                'label' => 'Which part of lesson planning takes the most preparation?',
+                                'required' => true,
+                                'options' => ['Writing objectives', 'Choosing activities', 'Preparing materials', 'Planning assessment'],
+                            ],
+                            [
+                                'id' => 'planning-confidence',
+                                'type' => 'linear_scale',
+                                'label' => 'How confident are you in aligning an activity with a learning objective?',
+                                'required' => true,
+                                'min' => 1,
+                                'max' => 5,
+                                'min_label' => 'Not confident',
+                                'max_label' => 'Very confident',
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'microteaching',
+                        'title' => 'Practice-teaching support',
+                        'description' => 'Choose the kind of preparation that would be most helpful.',
+                        'questions' => [[
+                            'id' => 'microteaching-support',
+                            'type' => 'checkboxes',
+                            'label' => 'Which support would help you prepare for microteaching?',
+                            'required' => false,
+                            'options' => ['Peer feedback', 'Sample lesson plans', 'Practice time', 'Classroom technology orientation'],
+                        ]],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'BTLED Sample: Classroom Technology in Teaching Demonstrations',
+                'description' => 'Sample UI content about classroom technology preferences; no actual respondents are included.',
+                'sections' => [[
+                    'id' => 'classroom-technology',
+                    'title' => 'Technology choices',
+                    'description' => 'Think about technology that supports, rather than distracts from, a lesson.',
+                    'questions' => [
+                        [
+                            'id' => 'technology-choice',
+                            'type' => 'multiple_choice',
+                            'label' => 'Which classroom resource would you choose first for a short lesson?',
+                            'required' => true,
+                            'options' => ['Projector and slides', 'Printed visual aids', 'Interactive quiz', 'Demonstration video'],
+                        ],
+                        [
+                            'id' => 'technology-purpose',
+                            'type' => 'checkboxes',
+                            'label' => 'What should guide the choice of a classroom technology?',
+                            'required' => true,
+                            'options' => ['Learning objective', 'Accessibility', 'Available equipment', 'Student participation'],
+                        ],
+                        [
+                            'id' => 'technology-feedback',
+                            'type' => 'paragraph',
+                            'label' => 'What would make classroom technology easier to use during a lesson?',
+                            'required' => false,
+                        ],
+                    ],
+                ]],
+            ],
+        ],
+        'BSENT' => [
+            [
+                'title' => 'BSENT Sample: Interest in Campus-Based Microenterprises',
+                'description' => 'Sample survey for demonstrating entrepreneurship-focused content and the student feed.',
+                'sections' => [[
+                    'id' => 'microenterprise-interest',
+                    'title' => 'Business ideas',
+                    'description' => 'Share general preferences; this sample is not a request for financial information.',
+                    'questions' => [
+                        [
+                            'id' => 'business-interest',
+                            'type' => 'multiple_choice',
+                            'label' => 'How interested are you in planning a small campus-based business?',
+                            'required' => true,
+                            'options' => ['Very interested', 'Somewhat interested', 'Not sure', 'Not interested'],
+                        ],
+                        [
+                            'id' => 'business-categories',
+                            'type' => 'checkboxes',
+                            'label' => 'Which product or service areas would you like to explore?',
+                            'required' => false,
+                            'options' => ['Food products', 'School supplies', 'Digital services', 'Creative products', 'Other'],
+                        ],
+                        [
+                            'id' => 'business-support',
+                            'type' => 'dropdown',
+                            'label' => 'Which planning resource would be most useful?',
+                            'required' => true,
+                            'options' => ['Customer research', 'Cost planning', 'Marketing basics', 'Business model examples'],
+                        ],
+                    ],
+                ]],
+            ],
+            [
+                'title' => 'BSENT Sample: Digital Tools for Student Business Planning',
+                'description' => 'Demonstration content about common planning tools; it is not an official research request.',
+                'sections' => [
+                    [
+                        'id' => 'planning-tools',
+                        'title' => 'Planning tools',
+                        'description' => 'Consider tools that help organize a small business idea.',
+                        'questions' => [
+                            [
+                                'id' => 'planning-method',
+                                'type' => 'multiple_choice',
+                                'label' => 'How would you prefer to organize an early business plan?',
+                                'required' => true,
+                                'options' => ['Spreadsheet', 'Planning template', 'Project board', 'Notebook'],
+                            ],
+                            [
+                                'id' => 'planning-features',
+                                'type' => 'checkboxes',
+                                'label' => 'Which feature would help you most?',
+                                'required' => false,
+                                'options' => ['Cost tracking', 'Task reminders', 'Customer notes', 'Simple charts'],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'planning-reflection',
+                        'title' => 'Planning support',
+                        'description' => 'Consider which information helps turn an idea into a practical plan.',
+                        'questions' => [[
+                            'id' => 'planning-question',
+                            'type' => 'short_answer',
+                            'label' => 'What is one question you would research before launching a student business?',
+                            'required' => false,
+                        ]],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'BSENT Sample: Sustainable Packaging Preferences',
+                'description' => 'Sample interface content about product packaging choices, with no real survey responses.',
+                'sections' => [[
+                    'id' => 'packaging-preferences',
+                    'title' => 'Product packaging',
+                    'description' => 'Choose the qualities you value in packaging for a student-made product.',
+                    'questions' => [
+                        [
+                            'id' => 'packaging-priority',
+                            'type' => 'multiple_choice',
+                            'label' => 'Which packaging quality matters most to you?',
+                            'required' => true,
+                            'options' => ['Easy to recycle', 'Reusable', 'Keeps the product protected', 'Low cost'],
+                        ],
+                        [
+                            'id' => 'packaging-materials',
+                            'type' => 'checkboxes',
+                            'label' => 'Which packaging materials would you consider?',
+                            'required' => false,
+                            'options' => ['Paper', 'Reusable container', 'Recycled material', 'Minimal packaging'],
+                        ],
+                        [
+                            'id' => 'packaging-tradeoff',
+                            'type' => 'linear_scale',
+                            'label' => 'How willing are you to choose a product with less packaging?',
+                            'required' => true,
+                            'min' => 1,
+                            'max' => 5,
+                            'min_label' => 'Not willing',
+                            'max_label' => 'Very willing',
+                        ],
+                    ],
+                ]],
+            ],
+        ],
+    ];
+
     public function run(): void
     {
-        $students = [];
-
-        foreach ([
-            [
-                'name' => 'Lauren Anthony S. Calderon',
-                'email' => 'lauren.calderon@gmail.com',
-                'student_id' => '2024-00101-CL-0',
-                'program' => 'BSIT',
-                'year_level' => 3,
-                'status' => 'active',
-                'wallet_balance' => 5,
-            ],
-            [
-                'name' => 'Alaiza Caranto',
-                'email' => 'alaiza.caranto@gmail.com',
-                'student_id' => '2024-00202-CL-0',
-                'program' => 'BSIT',
-                'year_level' => 3,
-                'status' => 'active',
-                'wallet_balance' => 3,
-            ],
-            [
-                'name' => 'Froilyn Alvarado',
-                'email' => 'froilyn.alvarado@gmail.com',
-                'student_id' => '2024-00303-CL-0',
-                'program' => 'BSIT',
-                'year_level' => 3,
-                'status' => 'active',
-                'wallet_balance' => 2,
-            ],
-            [
-                'name' => 'Angela Mendoza',
-                'email' => 'angela.mendoza@gmail.com',
-                'student_id' => '2026-00404-CL-0',
-                'program' => 'BTLED',
-                'year_level' => 1,
-                'status' => 'pending',
-                'wallet_balance' => 0,
-            ],
-            [
-                'name' => 'Mark Villanueva',
-                'email' => 'mark.villanueva@gmail.com',
-                'student_id' => '2025-00505-CL-0',
-                'program' => 'BSENT',
-                'year_level' => 2,
-                'status' => 'banned',
-                'wallet_balance' => 0,
-            ],
-        ] as $attributes) {
-            $email = $attributes['email'];
-            unset($attributes['email']);
-
-            $students[$email] = User::firstOrCreate(
-                ['email' => $email],
-                [
-                    ...$attributes,
-                    'password' => Hash::make('password'),
-                    'role' => 'student',
-                ],
-            );
+        // Restrict this seeder to local and testing environments.
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('MockDataSeeder is restricted to local and testing environments.');
         }
 
-        $professors = collect([
-            ['name' => 'Prof. Joshua Leones', 'email' => 'joshua.leones@gmail.com'],
-            ['name' => 'Prof. Jed Malveda', 'email' => 'jed.malveda@gmail.com'],
-            ['name' => 'Prof. Agnes Recaña', 'email' => 'agnes.recana@gmail.com'],
-            ['name' => 'Prof. Lyza Pagapulan', 'email' => 'lyza.pagapulan@gmail.com'],
-            ['name' => 'Prof. Reynan Baclle', 'email' => 'reynan.baclle@gmail.com'],
-        ])->map(function (array $attributes): Professor {
-            $name = $attributes['name'];
-            $professor = Professor::firstOrCreate(
-                ['name' => $name],
-                ['is_active' => true],
-            );
+        // Mark legacy survey titles as demo data for backward compatibility.
+        Survey::query()
+            ->whereIn('title', self::LEGACY_SAMPLE_TITLES)
+            ->update(['is_demo' => true]);
 
-            if (! $professor->is_active) {
-                $professor->update(['is_active' => true]);
-            }
+        // Execute the seeding methods in order.
+        $this->seedProfessorAccounts();
+        $this->seedStudentAccounts();
+        $this->seedSampleSurveys();
+    }
 
-            $user = User::firstOrCreate(
-                ['email' => $attributes['email']],
-                [
-                    'name' => $name,
-                    'student_id' => null,
-                    'password' => Hash::make('password'),
-                    'program' => null,
-                    'year_level' => null,
-                    'role' => 'professor',
-                    'status' => 'active',
-                    'wallet_balance' => 0,
-                ],
-            );
-
-            $user->forceFill([
-                'name' => $name,
+    private function seedProfessorAccounts(): void
+    {
+        // Create a user and professor record for each defined professor.
+        foreach (self::PROFESSORS as $attributes) {
+            $user = $this->firstOrCreateDemoUser([
+                'name' => $attributes['name'],
+                'email' => $attributes['email'],
                 'student_id' => null,
                 'program' => null,
                 'year_level' => null,
                 'role' => 'professor',
                 'status' => 'active',
                 'wallet_balance' => 0,
-            ]);
+            ], showCredentials: true);
 
-            if (! Hash::check('password', $user->password)) {
-                $user->password = Hash::make('password');
+            $professor = Professor::firstOrCreate(
+                ['name' => $attributes['name']],
+                ['user_id' => $user->id, 'is_active' => true],
+            );
+
+            // Validate that the professor and user records are correctly linked.
+            if (($professor->user_id && $professor->user_id !== $user->id)
+                || ($user->professor && $user->professor->id !== $professor->id)
+            ) {
+                throw new RuntimeException("The seeded professor account for {$attributes['name']} is linked to a different profile.");
             }
 
-            $user->save();
-
-            $professor->user()->associate($user);
-            $professor->save();
-
-            return $professor;
-        });
-
-        $lauren = $students['lauren.calderon@gmail.com'];
-        $alaiza = $students['alaiza.caranto@gmail.com'];
-        $froilyn = $students['froilyn.alvarado@gmail.com'];
-
-        $survey1Title = 'PUP Calauan Campus Wi-Fi & Laboratory Facilities Feedback';
-        $survey1 = Survey::firstOrCreate(
-            ['title' => $survey1Title],
-            [
-                'user_id' => $lauren->id,
-                'description' => 'Help us evaluate campus internet reliability and computer lab equipment for SY 2026-2027.',
-                'target_programs' => ['ALL'],
-                'target_year_levels' => ['ALL'],
-                'target_respondents' => 50,
-                'deadline_at' => null,
-                'is_closed' => false,
-                'shuffle_questions' => false,
-                'collect_respondent_info' => true,
-                'status' => 'approved',
-                'rejection_reason' => null,
-                'schema' => [
-                    'sections' => [
-                        [
-                            'id' => 'sec_1',
-                            'title' => 'Campus Connectivity',
-                            'description' => 'Tell us about your campus Wi-Fi experience.',
-                            'questions' => [
-                                [
-                                    'id' => 'q_1',
-                                    'type' => 'multiple_choice',
-                                    'label' => 'How often do you use campus Wi-Fi?',
-                                    'required' => true,
-                                    'options' => ['Every day', 'A few times a week', 'Rarely'],
-                                ],
-                                [
-                                    'id' => 'q_2',
-                                    'type' => 'checkboxes',
-                                    'label' => 'What connection issues have you experienced?',
-                                    'required' => false,
-                                    'options' => ['Slow connection', 'Connection drops', 'Cannot connect', 'No issues'],
-                                ],
-                                [
-                                    'id' => 'q_3',
-                                    'type' => 'dropdown',
-                                    'label' => 'Where do you use campus Wi-Fi most?',
-                                    'required' => true,
-                                    'options' => ['Library', 'Computer laboratory', 'Classroom', 'Other'],
-                                ],
-                                [
-                                    'id' => 'q_4',
-                                    'type' => 'linear_scale',
-                                    'label' => 'Rate the reliability of campus Wi-Fi.',
-                                    'required' => true,
-                                    'min' => 1,
-                                    'max' => 5,
-                                    'min_label' => 'Very unreliable',
-                                    'max_label' => 'Very reliable',
-                                ],
-                                [
-                                    'id' => 'q_5',
-                                    'type' => 'multiple_choice_grid',
-                                    'label' => 'Rate the following Wi-Fi locations.',
-                                    'required' => false,
-                                    'rows' => ['Library', 'Computer laboratory'],
-                                    'columns' => ['Poor', 'Fair', 'Good'],
-                                ],
-                            ],
-                        ],
-                        [
-                            'id' => 'sec_2',
-                            'title' => 'Laboratory Facilities',
-                            'description' => 'Help us improve the campus computer laboratories.',
-                            'questions' => [
-                                [
-                                    'id' => 'q_6',
-                                    'type' => 'checkbox_grid',
-                                    'label' => 'Which equipment needs improvement at each location?',
-                                    'required' => false,
-                                    'rows' => ['Computer laboratory 1', 'Computer laboratory 2'],
-                                    'columns' => ['Computers', 'Internet', 'Chairs'],
-                                ],
-                                [
-                                    'id' => 'q_7',
-                                    'type' => 'short_answer',
-                                    'label' => 'What is one improvement you would prioritize?',
-                                    'required' => true,
-                                ],
-                                [
-                                    'id' => 'q_8',
-                                    'type' => 'paragraph',
-                                    'label' => 'Describe any other feedback about the facilities.',
-                                    'required' => false,
-                                ],
-                                [
-                                    'id' => 'q_9',
-                                    'type' => 'date',
-                                    'label' => 'When did you last use a campus computer laboratory?',
-                                    'required' => false,
-                                ],
-                                [
-                                    'id' => 'q_10',
-                                    'type' => 'time',
-                                    'label' => 'What time do you usually use the laboratory?',
-                                    'required' => false,
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-        );
-
-        $survey2Title = 'BSIT Capstone Project Readiness & Tech Stack Survey';
-        $survey2 = Survey::firstOrCreate(
-            ['title' => $survey2Title],
-            [
-                'user_id' => $lauren->id,
-                'description' => 'Assess your capstone project readiness and preferred technologies.',
-                'target_programs' => ['BSIT'],
-                'target_year_levels' => [3, 4],
-                'target_respondents' => 30,
-                'deadline_at' => null,
-                'is_closed' => false,
-                'shuffle_questions' => true,
-                'collect_respondent_info' => false,
-                'status' => 'approved',
-                'rejection_reason' => null,
-                'schema' => [
-                    'sections' => [[
-                        'id' => 'capstone_section_1',
-                        'title' => 'Capstone Readiness',
-                        'description' => 'Share your current project plans.',
-                        'questions' => [
-                            [
-                                'id' => 'capstone_q_1',
-                                'type' => 'multiple_choice',
-                                'label' => 'How ready are you to begin your capstone project?',
-                                'required' => true,
-                                'options' => ['Ready', 'Need more preparation', 'Not sure'],
-                            ],
-                            [
-                                'id' => 'capstone_q_2',
-                                'type' => 'checkboxes',
-                                'label' => 'Which technologies are you considering?',
-                                'required' => false,
-                                'options' => ['Laravel', 'React', 'Flutter', 'Python', 'Other'],
-                            ],
-                            [
-                                'id' => 'capstone_q_3',
-                                'type' => 'short_answer',
-                                'label' => 'What is your proposed project topic?',
-                                'required' => true,
-                            ],
-                        ],
-                    ]],
-                ],
-            ],
-        );
-
-        $survey3Title = 'Student Council Intramurals 2026 T-Shirt Sizing';
-        $survey3 = Survey::firstOrCreate(
-            ['title' => $survey3Title],
-            [
-                'user_id' => $lauren->id,
-                'description' => 'Choose your preferred intramurals shirt size.',
-                'target_programs' => ['ALL'],
-                'target_year_levels' => ['ALL'],
-                'target_respondents' => null,
-                'deadline_at' => null,
-                'is_closed' => true,
-                'shuffle_questions' => false,
-                'collect_respondent_info' => false,
-                'status' => 'approved',
-                'rejection_reason' => null,
-                'schema' => [
-                    'sections' => [[
-                        'id' => 'sizing_section_1',
-                        'title' => 'T-Shirt Size',
-                        'description' => 'Select one size.',
-                        'questions' => [[
-                            'id' => 'q_1',
-                            'type' => 'dropdown',
-                            'label' => 'What shirt size do you need?',
-                            'required' => true,
-                            'options' => ['XS', 'S', 'M', 'L', 'XL'],
-                        ]],
-                    ]],
-                ],
-            ],
-        );
-
-        $this->seedResponseAndWalletTransaction(
-            $survey1,
-            $alaiza,
-            [
-                'q_1' => 'Every day',
-                'q_2' => ['Slow connection', 'Connection drops'],
-                'q_3' => 'Library',
-                'q_4' => 3,
-                'q_5' => [
-                    'Library' => 'Good',
-                    'Computer laboratory' => 'Fair',
-                ],
-                'q_6' => [
-                    'Computer laboratory 1' => ['Internet'],
-                    'Computer laboratory 2' => ['Computers', 'Chairs'],
-                ],
-                'q_7' => 'Improve the Wi-Fi access points.',
-                'q_8' => 'The laboratory would benefit from newer computers and more charging outlets.',
-                'q_9' => '2026-11-10',
-                'q_10' => '14:30',
-            ],
-        );
-
-        $this->seedResponseAndWalletTransaction(
-            $survey1,
-            $froilyn,
-            [
-                'q_1' => 'A few times a week',
-                'q_2' => ['No issues'],
-                'q_3' => 'Computer laboratory',
-                'q_4' => 4,
-                'q_5' => [
-                    'Library' => 'Fair',
-                    'Computer laboratory' => 'Good',
-                ],
-                'q_6' => [
-                    'Computer laboratory 1' => ['Computers'],
-                    'Computer laboratory 2' => ['Internet'],
-                ],
-                'q_7' => 'Upgrade the older laboratory computers.',
-                'q_8' => 'The facilities are useful, especially during project work.',
-                'q_9' => '2026-11-12',
-                'q_10' => '09:15',
-            ],
-        );
-
-        $this->seedResponseAndWalletTransaction(
-            $survey3,
-            $lauren,
-            ['q_1' => 'L'],
-        );
-
-        $professor = $professors->first();
-
-        WalletTransaction::firstOrCreate(
-            [
-                'user_id' => $lauren->id,
-                'professor_id' => $professor->id,
-                'type' => 'prof_redemption',
-                'description' => "Redeemed for {$professor->name}",
-            ],
-            ['amount' => -2],
-        );
+            // Ensure the professor record is properly linked to the user and active.
+            $professor->forceFill([
+                'user_id' => $user->id,
+                'is_active' => true,
+            ])->save();
+        }
     }
 
-    private function seedResponseAndWalletTransaction(Survey $survey, User $user, array $answers): void
+    private function seedStudentAccounts(): void
     {
-        Response::firstOrCreate(
+        // Create sample student accounts for each program.
+        foreach (
             [
-                'survey_id' => $survey->id,
-                'user_id' => $user->id,
+                ['name' => 'Demo BSIT Student', 'email' => 'student.bsit@pupcurvey.test', 'student_id' => '2026-90001-CL-1', 'program' => 'BSIT', 'year_level' => 3],
+                ['name' => 'Demo BTLED Student', 'email' => 'student.btled@pupcurvey.test', 'student_id' => '2026-90002-CL-1', 'program' => 'BTLED', 'year_level' => 2],
+                ['name' => 'Demo BSENT Student', 'email' => 'student.bsent@pupcurvey.test', 'student_id' => '2026-90003-CL-1', 'program' => 'BSENT', 'year_level' => 2],
+            ] as $attributes
+        ) {
+            $this->firstOrCreateDemoUser([
+                ...$attributes,
+                'role' => 'user',
+                'status' => 'active',
+                'wallet_balance' => 0,
+            ], showCredentials: true);
+        }
+
+        // Create a research team account for each program to own the sample surveys.
+        foreach (array_keys(self::SAMPLE_SURVEYS) as $program) {
+            $this->firstOrCreateDemoUser([
+                'name' => "{$program} Research Team",
+                'email' => strtolower($program) . '.researcher@pupcurvey.test',
+                'student_id' => null,
+                'program' => $program,
+                'year_level' => null,
+                'role' => 'user',
+                'status' => 'active',
+                'wallet_balance' => 0,
+            ]);
+        }
+    }
+
+    private function seedSampleSurveys(): void
+    {
+        // Iterate through each program and its associated surveys.
+        foreach (self::SAMPLE_SURVEYS as $program => $surveys) {
+            $researcher = User::where('email', strtolower($program) . '.researcher@pupcurvey.test')->firstOrFail();
+
+            foreach ($surveys as $survey) {
+                // Create or update the sample survey with the defined schema.
+                Survey::updateOrCreate(
+                    [
+                        'user_id' => $researcher->id,
+                        'title' => $survey['title'],
+                    ],
+                    [
+                        'description' => $survey['description'],
+                        'target_programs' => [$program],
+                        'target_year_levels' => ['ALL'],
+                        'schema' => ['sections' => $survey['sections']],
+                        'target_respondents' => 30,
+                        'deadline_at' => null,
+                        'is_closed' => false,
+                        'shuffle_questions' => false,
+                        'collect_respondent_info' => false,
+                        'status' => 'approved',
+                        'rejection_reason' => null,
+                        'is_demo' => true,
+                    ],
+                );
+            }
+        }
+    }
+
+    private function firstOrCreateDemoUser(array $attributes, bool $showCredentials = false): User
+    {
+        // Generate a secure random password for the demo user.
+        $password = Str::password(28, symbols: false);
+
+        // Create the user if they do not already exist.
+        $user = User::firstOrCreate(
+            ['email' => $attributes['email']],
+            [
+                ...$attributes,
+                'password' => $password,
+                'is_demo' => true,
             ],
-            ['answers' => $answers],
         );
 
-        WalletTransaction::firstOrCreate(
-            [
-                'user_id' => $user->id,
-                'professor_id' => null,
-                'type' => 'survey_answer',
-                'description' => "Answered: {$survey->title}",
-            ],
-            ['amount' => 1],
-        );
+        // Prevent overwriting existing non-demo accounts.
+        if (! $user->is_demo || $user->role !== $attributes['role']) {
+            throw new RuntimeException("The demo email {$attributes['email']} is already assigned to a non-demo or different-role account.");
+        }
+
+        // Print generated credentials to the console for newly created accounts.
+        if ($user->wasRecentlyCreated && $showCredentials && $this->command && ! app()->runningUnitTests()) {
+            $this->command->getOutput()->writeln([
+                '<info>Demo sign-in account created</info>',
+                'Email: ' . $attributes['email'],
+                'Initial password: ' . $password,
+                '',
+            ]);
+        }
+
+        return $user;
     }
 }

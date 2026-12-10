@@ -11,6 +11,7 @@ class ExampleTest extends TestCase
      */
     public function test_that_true_is_true(): void
     {
+        // Assert that a basic truthy statement evaluates to true.
         $this->assertTrue(true);
     }
 }

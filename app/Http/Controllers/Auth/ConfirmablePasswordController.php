@@ -16,6 +16,7 @@ class ConfirmablePasswordController extends Controller
      */
     public function show(): View
     {
+        // Render the password confirmation screen.
         return view('auth.confirm-password');
     }
 
@@ -24,17 +25,21 @@ class ConfirmablePasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validate the provided password against the currently authenticated user.
         if (! Auth::guard('web')->validate([
             'email' => $request->user()->email,
             'password' => $request->password,
         ])) {
+            // Throw a validation error if the password is incorrect.
             throw ValidationException::withMessages([
                 'password' => __('auth.password'),
             ]);
         }
 
+        // Store the confirmation timestamp in the session to unlock protected actions.
         $request->session()->put('auth.password_confirmed_at', time());
 
+        // Redirect the user to their intended destination.
         return redirect()->intended(route('dashboard', absolute: false));
     }
 }

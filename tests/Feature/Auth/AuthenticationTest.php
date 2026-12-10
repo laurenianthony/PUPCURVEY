@@ -16,7 +16,7 @@ class AuthenticationTest extends TestCase
 
         // Confirm the page has a neutral heading and a password visibility control.
         $response->assertStatus(200)
-            ->assertSee('Welcome to PUPulse')
+            ->assertSee('Welcome to PUPCurvey')
             ->assertDontSee('Welcome back')
             ->assertSee('data-password-toggle', false)
             ->assertDontSeeText('Show password');
@@ -60,7 +60,17 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false))
-            ->assertSessionHas('success', 'Welcome back, '.$user->name.'! Good to see you again.');
+            ->assertSessionHas('success', 'Welcome, '.$user->name.'!');
+    }
+
+    public function test_returning_users_receive_a_welcome_back_greeting(): void
+    {
+        $user = User::factory()->create(['last_login_at' => now()->subDay()]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHas('success', 'Welcome back, '.$user->name.'! Good to see you again.');
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -100,8 +110,8 @@ class AuthenticationTest extends TestCase
         // Ensure the logout notice is styled as an error and dismissed shortly.
         $this->get(route('home'))->assertOk()->assertSee('You have signed out.')
             ->assertSee('class="notice notice-error"', false)->assertSee('data-auto-dismiss="4000"', false)
-            ->assertSee('Join PUPulse')->assertSee(route('login'))
+            ->assertSee('Join PUPCurvey')->assertSee(route('login'))
             ->assertDontSeeText('Student login')->assertDontSeeText('Create account')->assertDontSeeText('Admin login');
-        $this->get(route('filament.admin.auth.login'))->assertOk()->assertSee('Back to PUPulse home');
+        $this->get(route('filament.admin.auth.login'))->assertOk()->assertSee('Back to PUPCurvey home');
     }
 }

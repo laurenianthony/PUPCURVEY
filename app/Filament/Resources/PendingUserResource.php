@@ -24,6 +24,7 @@ class PendingUserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    // Disable the form schema since this resource is only used for viewing and processing lists.
     public static function form(Form $form): Form
     {
         return $form->schema([]);
@@ -58,8 +59,11 @@ class PendingUserResource extends Resource
                 Action::make('approve')
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
+                    ->iconButton()
+                    ->tooltip('Approve registration')
                     ->color('success')
                     ->requiresConfirmation()
+                    // Change the user's status to active to grant system access.
                     ->action(function (User $record): void {
                         $record->update(['status' => 'active']);
 
@@ -71,9 +75,12 @@ class PendingUserResource extends Resource
                 Action::make('reject')
                     ->label('Reject')
                     ->icon('heroicon-o-x-circle')
+                    ->iconButton()
+                    ->tooltip('Reject registration')
                     ->color('danger')
                     ->requiresConfirmation()
                     ->modalDescription('Reject and permanently delete this unverified registration?')
+                    // Delete the user record from the database to reject the registration.
                     ->action(function (User $record): void {
                         $record->delete();
 
@@ -85,6 +92,7 @@ class PendingUserResource extends Resource
             ]);
     }
 
+    // Filter the base query to only retrieve users with a pending status.
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
@@ -92,11 +100,13 @@ class PendingUserResource extends Resource
             ->whereIn('role', ['user', 'student']);
     }
 
+    // Disable the create action for this resource.
     public static function canCreate(): bool
     {
         return false;
     }
 
+    // Display the total count of pending users as a badge in the sidebar.
     public static function getNavigationBadge(): ?string
     {
         $pendingCount = User::where('status', 'pending')->count();

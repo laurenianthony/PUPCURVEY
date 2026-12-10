@@ -12,6 +12,7 @@ class GuestLayout extends Component
      */
     public function render(): View
     {
+        // Render the layout for unauthenticated guest pages.
         return view('layouts.guest');
     }
 }

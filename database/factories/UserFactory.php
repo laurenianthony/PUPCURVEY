@@ -24,12 +24,15 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            // Generate a random name and a unique, safe email address.
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             // Match the required program field in the current users table.
             'program' => 'BSIT',
+            // Set the email as verified by default and hash the default password.
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            // Generate a random remember token for session persistence.
             'remember_token' => Str::random(10),
         ];
     }
@@ -39,7 +42,8 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        // Override the default state to clear the email verification timestamp.
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
         ]);
     }

@@ -27,31 +27,31 @@
         <h2 class="text-base font-semibold">Questions</h2>
 
         @forelse ($survey->schema['sections'] ?? [] as $sectionIndex => $section)
-            <div class="space-y-3 rounded-lg border border-gray-200 p-4">
-                <h3 class="font-medium">{{ $section['title'] ?? $section['label'] ?? 'Section '.($sectionIndex + 1) }}</h3>
+        <div class="space-y-3 rounded-lg border border-gray-200 p-4">
+            <h3 class="font-medium">{{ $section['title'] ?? $section['label'] ?? 'Section '.($sectionIndex + 1) }}</h3>
 
-                @forelse ($section['questions'] ?? [] as $questionIndex => $question)
-                    <article class="space-y-1 rounded-md bg-gray-50 p-3">
-                        <p class="font-medium">{{ $question['label'] ?? 'Question '.($questionIndex + 1) }}</p>
-                        <p class="text-sm text-gray-600">
-                            Type: {{ $question['type'] ?? 'Unknown' }}
-                            · {{ ! empty($question['required']) ? 'Required' : 'Optional' }}
-                        </p>
+            @forelse ($section['questions'] ?? [] as $questionIndex => $question)
+            <article class="space-y-1 rounded-md bg-gray-50 p-3">
+                <p class="font-medium">{{ $question['label'] ?? 'Question '.($questionIndex + 1) }}</p>
+                <p class="text-sm text-gray-600">
+                    Type: {{ $question['type'] ?? 'Unknown' }}
+                    · {{ ! empty($question['required']) ? 'Required' : 'Optional' }}
+                </p>
 
-                        @if (! empty($question['options']))
-                            <ul class="list-inside list-disc text-sm text-gray-600">
-                                @foreach ($question['options'] as $option)
-                                    <li>{{ is_array($option) ? ($option['label'] ?? $option['value'] ?? json_encode($option, JSON_UNESCAPED_UNICODE)) : $option }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </article>
-                @empty
-                    <p class="text-sm text-gray-500">This section has no questions.</p>
-                @endforelse
-            </div>
+                @if (! empty($question['options']))
+                <ul class="list-inside list-disc text-sm text-gray-600">
+                    @foreach ($question['options'] as $option)
+                    <li>{{ is_array($option) ? ($option['label'] ?? $option['value'] ?? json_encode($option, JSON_UNESCAPED_UNICODE)) : $option }}</li>
+                    @endforeach
+                </ul>
+                @endif
+            </article>
+            @empty
+            <p class="text-sm text-gray-500">This section has no questions.</p>
+            @endforelse
+        </div>
         @empty
-            <p class="text-sm text-gray-500">This survey has no sections.</p>
+        <p class="text-sm text-gray-500">This survey has no sections.</p>
         @endforelse
     </section>
 </div>

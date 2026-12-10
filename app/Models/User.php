@@ -31,6 +31,7 @@ class User extends Authenticatable implements FilamentUser
         'role',
         'status',
         'wallet_balance',
+        'is_demo',
     ];
 
     /**
@@ -51,33 +52,41 @@ class User extends Authenticatable implements FilamentUser
     protected function casts(): array
     {
         return [
+            // Cast specific columns to the appropriate types.
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'year_level' => 'integer',
             'wallet_balance' => 'integer',
+            'last_login_at' => 'datetime',
+            'is_demo' => 'boolean',
         ];
     }
 
+    // Restrict access to the admin panel to administrative roles only.
     public function canAccessPanel(Panel $panel): bool
     {
         return in_array($this->role, ['super_admin', 'admin']);
     }
 
+    // Get all surveys created by this user.
     public function surveys(): HasMany
     {
         return $this->hasMany(Survey::class);
     }
 
+    // Get all survey responses submitted by this user.
     public function responses(): HasMany
     {
         return $this->hasMany(Response::class);
     }
 
+    // Get all wallet transactions belonging to this user.
     public function walletTransactions(): HasMany
     {
         return $this->hasMany(WalletTransaction::class);
     }
 
+    // Get the professor profile associated with this user, if applicable.
     public function professor(): HasOne
     {
         return $this->hasOne(Professor::class);

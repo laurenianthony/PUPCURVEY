@@ -17,6 +17,7 @@ class LoginRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        // Allow all requests to be validated by this form request.
         return true;
     }
 
@@ -40,9 +41,12 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        // Check if the login attempt has exceeded the rate limit.
         $this->ensureIsNotRateLimited();
 
+        // Attempt to log in the user with the provided credentials.
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            // Increment the rate limiter if authentication fails.
             RateLimiter::hit($this->throttleKey());
 
             // Do not reveal whether the email or password was incorrect.
@@ -51,6 +55,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Clear the rate limiter on a successful login.
         RateLimiter::clear($this->throttleKey());
     }
 
@@ -61,14 +66,18 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
+        // Allow the request if there are fewer than 5 failed attempts.
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
+        // Dispatch the Lockout event when the limit is exceeded.
         event(new Lockout($this));
 
+        // Retrieve the remaining seconds until the rate limit resets.
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
+        // Throw a validation error with the throttle message.
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
                 'seconds' => $seconds,
@@ -82,6 +91,7 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        // Combine the normalized email and IP address to form a unique throttle key.
+        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
     }
 }

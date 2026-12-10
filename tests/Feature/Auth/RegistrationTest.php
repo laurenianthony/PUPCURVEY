@@ -39,18 +39,22 @@ class RegistrationTest extends TestCase
         // Confirm new users see a welcome note while awaiting approval.
         $this->get(route('verification.pending'))->assertOk()
             ->assertSee('class="account-page account-glass', false)
-            ->assertSee('Welcome to PUPulse, Test User! Your account is waiting for verification.');
+            ->assertSee('Welcome to PUPCurvey, Test User! Your account is waiting for verification.');
         $check = route('verification.pending', ['check' => 1]);
         $this->get($check)->assertOk()->assertSee('Still awaiting approval')->assertSee('<dialog open', false);
         auth()->user()->update(['status' => 'active']);
         $this->followingRedirects()->get($check)->assertOk()->assertSee('Survey feed');
     }
 
-    public function test_admin_overview_links_to_student_verification(): void
+    public function test_admin_overview_avoids_a_duplicate_verification_callout(): void
     {
         $admin = \App\Models\User::factory()->create(['role' => 'super_admin', 'program' => 'ADMIN', 'status' => 'active']);
         $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Campus administration')
-            ->assertSee('Review registrations')->assertSee('Wallet ledger');
+            ->assertDontSee('Student verification')
+            ->assertSee('Wallet ledger');
         $this->get(\App\Filament\Resources\PendingUserResource::getUrl(panel: 'admin'))->assertOk();
+        $this->get(\App\Filament\Resources\SurveyReviewResource::getUrl(parameters: [
+            'tableFilters' => ['status' => ['value' => 'approved']],
+        ], panel: 'admin'))->assertOk();
     }
 }

@@ -1,7 +1,11 @@
 @import "./brand.css";
 
 /* Use a glass surface with a solid fallback for browsers without blur support. */
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
+/* Main body layout for error pages with a centered card. */
 body {
     position: relative;
     isolation: isolate;
@@ -20,6 +24,8 @@ body {
     background-blend-mode: soft-light;
     font: 1rem/1.6 var(--student-font);
 }
+
+/* Header section of the error page. */
 .error-header {
     position: relative;
     z-index: 1;
@@ -28,8 +34,20 @@ body {
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem clamp(1rem, 4vw, 3.5rem);
-    border-bottom: 1px solid rgb(255 255 255 / 13%);
+    border-bottom: 0;
 }
+
+/* Gold gradient accent line at the bottom of the header. */
+.error-header::after {
+    position: absolute;
+    inset-inline: clamp(1rem, 3vw, 3rem);
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(212 175 55 / 76%) 18%, #d4af37 50%, rgb(212 175 55 / 76%) 82%, transparent);
+    content: "";
+}
+
+/* Brand logo and text in the header. */
 .error-brand {
     display: inline-flex;
     align-items: center;
@@ -40,6 +58,7 @@ body {
     letter-spacing: -.04em;
     text-decoration: none;
 }
+
 .error-brand-mark {
     display: flex;
     align-items: end;
@@ -50,10 +69,29 @@ body {
     border-radius: .45rem;
     background: rgb(255 255 255 / 10%);
 }
-.error-brand-mark i { width: .2rem; height: .55rem; border-radius: 1rem; background: #f0d16b; }
-.error-brand-mark i:nth-child(2) { height: .9rem; }
-.error-brand-mark i:nth-child(3) { height: .7rem; }
-.error-campus { color: #ffdfad; font-size: .9rem; font-weight: 600; }
+
+.error-brand-mark i {
+    width: .2rem;
+    height: .55rem;
+    border-radius: 1rem;
+    background: #f0d16b;
+}
+
+.error-brand-mark i:nth-child(2) {
+    height: .9rem;
+}
+
+.error-brand-mark i:nth-child(3) {
+    height: .7rem;
+}
+
+.error-campus {
+    color: #f0d16b;
+    font-size: clamp(1rem, 1.3vw, 1.075rem);
+    font-weight: 700;
+}
+
+/* Main error card with glassmorphism styling. */
 .error-card {
     position: relative;
     isolation: isolate;
@@ -71,7 +109,20 @@ body {
     backdrop-filter: blur(20px) saturate(1.05);
     -webkit-backdrop-filter: blur(20px) saturate(1.05);
 }
-.error-content { width: min(100%, 32rem); }
+
+/* Gold top border accent for the error card. */
+.error-card::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d4af37 18%, #f0d16b 50%, #d4af37 82%, transparent);
+    content: "";
+}
+
+.error-content {
+    width: min(100%, 32rem);
+}
+
 /* Make the status number the visual anchor of the recovery page. */
 .error-code {
     margin: 0 auto 1.1rem;
@@ -80,36 +131,135 @@ body {
     letter-spacing: -.08em;
     text-shadow: 0 .5rem 2rem rgb(245 216 117 / 22%);
 }
-.error-eyebrow { margin: 0 0 .45rem; color: #f5d875; font-size: .78rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
-h1 { margin: 0; color: #fffaf7; font: 600 clamp(2.2rem, 6vw, 3.65rem)/1.08 var(--heading-font); letter-spacing: -.045em; text-wrap: balance; }
-.error-detail { max-width: 34rem; margin: 1rem auto 0; color: #fff0e8; font-size: 1.02rem; }
-.error-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
-.error-actions a { display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; padding: .7rem 1.25rem; border: 1px solid transparent; border-radius: .7rem; font-family: var(--student-font); font-weight: 700; text-decoration: none; transition: background-color .18s, box-shadow .18s, filter .18s, transform .18s; }
-.error-actions .error-primary { border-color: #A52A2A; background-color: #800000; color: white; box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), 0 0 0 1px rgb(212 175 55 / 14%), 0 0 .4rem rgb(212 175 55 / 20%), 0 .5rem 1.5rem rgb(23 5 17 / 19%); }
-.error-actions .error-primary:hover { background-color: #950d1a; border-color: #d4af37; transform: translateY(-1px); }
-.error-secondary { border-color: rgb(255 255 255 / 45%) !important; background-color: rgb(255 255 255 / 9%); color: #fffaf7; }
-.error-secondary:hover { border-color: #e4c255 !important; background-color: rgb(255 240 190 / 22%); }
-.error-footer { padding: .9rem 1rem 1.3rem; color: rgb(255 240 232 / 76%); font-size: .84rem; text-align: center; }
-a:focus-visible { outline: 3px solid #f0d16b; outline-offset: 4px; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .error-card { background: rgb(73 15 43 / 92%); }
+
+.error-eyebrow {
+    margin: 0 0 .45rem;
+    color: #f5d875;
+    font-size: .78rem;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
 }
+
+h1 {
+    margin: 0;
+    color: #fffaf7;
+    font: 600 clamp(2.2rem, 6vw, 3.65rem)/1.08 var(--heading-font);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+
+.error-detail {
+    max-width: 34rem;
+    margin: 1rem auto 0;
+    color: #fff0e8;
+    font-size: 1.02rem;
+}
+
+/* Container for the error action buttons. */
+.error-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.8rem;
+}
+
+.error-actions a {
+    display: inline-flex;
+    min-height: 2.9rem;
+    align-items: center;
+    justify-content: center;
+    padding: .7rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: .7rem;
+    font-family: var(--student-font);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .18s, box-shadow .18s, filter .18s, transform .18s;
+}
+
+/* Primary action button styling. */
+.error-actions .error-primary {
+    border-color: #A52A2A;
+    background-color: #800000;
+    color: white;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), 0 0 0 1px rgb(212 175 55 / 14%), 0 0 .4rem rgb(212 175 55 / 20%), 0 .5rem 1.5rem rgb(23 5 17 / 19%);
+}
+
+.error-actions .error-primary:hover {
+    background-color: #950d1a;
+    border-color: #d4af37;
+    transform: translateY(-1px);
+}
+
+/* Secondary action button styling. */
+.error-secondary {
+    border-color: rgb(255 255 255 / 45%) !important;
+    background-color: rgb(255 255 255 / 9%);
+    color: #fffaf7;
+}
+
+.error-secondary:hover {
+    border-color: #e4c255 !important;
+    background-color: rgb(255 240 190 / 22%);
+}
+
+.error-footer {
+    padding: .9rem 1rem 1.3rem;
+    color: rgb(255 240 232 / 76%);
+    font-size: .84rem;
+    text-align: center;
+}
+
+a:focus-visible {
+    outline: 3px solid #f0d16b;
+    outline-offset: 4px;
+}
+
+/* Fallback for browsers that do not support backdrop-filter. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .error-card {
+        background: rgb(73 15 43 / 92%);
+    }
+}
+
+/* Mobile layout adjustments. */
 @media (max-width: 36rem) {
-    .error-header { align-items: flex-start; }
-    .error-campus { max-width: none; text-align: right; }
+    .error-header {
+        align-items: flex-start;
+    }
+
+    .error-campus {
+        max-width: none;
+        text-align: right;
+    }
+
     body {
         background-image: url("../../public/images/pup_logo_mobile.jpg");
         background-size: auto min(100svh, 220vw);
     }
+
     .error-card {
         align-self: center;
         width: min(calc(100% - 1rem), 43rem);
         margin-block: 1.25rem;
         padding: 1.75rem 1.1rem;
     }
-    .error-actions { display: grid; }
-    .error-actions a { width: 100%; }
+
+    .error-actions {
+        display: grid;
+    }
+
+    .error-actions a {
+        width: 100%;
+    }
 }
+
+/* Disable hover animations for users who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-    .error-actions a { transition: none; }
+    .error-actions a {
+        transition: none;
+    }
 }

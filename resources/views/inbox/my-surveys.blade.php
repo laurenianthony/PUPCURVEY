@@ -7,10 +7,10 @@
     <header class="page-head">
         <div>
             <h1>My surveys</h1>
-            <p class="lead">{{ $activeCount }} of 2 open or pending survey slots in use.</p>
+            <p class="lead">{{ $activeCount }} of 2 active survey slots in use.</p>
         </div>
         @if (! $restricted && $activeCount < 2)
-            <a class="btn gold" href="{{ route('surveys.create') }}">Create survey</a>
+            <a class="btn gold" href="{{ route('surveys.create') }}"><span aria-hidden="true">+</span> Create survey</a>
         @endif
     </header>
 
@@ -18,21 +18,25 @@
         <p class="panel muted">Survey creation is restricted for your account.</p>
     @endif
 
-    <form method="GET" action="{{ route('inbox.index') }}" class="panel stack" aria-label="Filter my surveys">
+    <form method="GET" action="{{ route('inbox.my-surveys') }}" class="panel stack" aria-label="Filter my surveys">
         <div class="fields">
+            <label class="field">
+                <span>Search surveys</span>
+                <input type="search" name="search" value="{{ request('search') }}" placeholder="Find by title or description">
+            </label>
             <label class="field">
                 <span>Approval status</span>
                 <select name="approval">
-                    <option value="">All approval statuses</option>
+                    <option value="all" @selected(request('approval', 'all') === 'all')>All approval statuses</option>
                     <option value="approved" @selected(request('approval') === 'approved')>Approved</option>
-                    <option value="pending" @selected(request('approval') === 'pending')>Pending review</option>
+                    <option value="pending_review" @selected(in_array(request('approval'), ['pending_review', 'pending'], true))>Pending review</option>
                     <option value="rejected" @selected(request('approval') === 'rejected')>Rejected</option>
                 </select>
             </label>
             <label class="field">
                 <span>Survey state</span>
                 <select name="state">
-                    <option value="">All states</option>
+                    <option value="all" @selected(request('state', 'all') === 'all')>All states</option>
                     <option value="open" @selected(request('state') === 'open')>Open</option>
                     <option value="closed" @selected(request('state') === 'closed')>Closed</option>
                     <option value="quota_reached" @selected(request('state') === 'quota_reached')>Quota reached</option>
@@ -41,7 +45,7 @@
         </div>
         <div class="row">
             <button class="btn gold" type="submit">Apply filters</button>
-            <a class="btn secondary" href="{{ route('inbox.index') }}">Clear filters</a>
+            <a class="btn secondary" href="{{ route('inbox.my-surveys') }}">Clear filters</a>
         </div>
     </form>
 
@@ -74,21 +78,30 @@
                 @if ($survey->status === 'rejected' && filled($survey->rejection_reason))
                     <p class="inbox-note"><strong>Review feedback</strong><br>{{ $survey->rejection_reason }}</p>
                 @endif
-                <div class="row inbox-actions">
-                    <a class="btn secondary" href="{{ route('surveys.results', $survey) }}">View results</a>
-                    <a class="inbox-link" href="{{ route('surveys.edit', $survey) }}">Edit survey</a>
+                <div class="table-actions" aria-label="Actions for {{ $survey->title }}">
+                    <a class="icon-button" href="{{ route('surveys.results', $survey) }}" title="View results" aria-label="View results for {{ $survey->title }}">
+                        <x-ui-icon name="results" class="icon" />
+                    </a>
+                    <a class="icon-button" href="{{ route('surveys.edit', $survey) }}" title="Edit survey" aria-label="Edit {{ $survey->title }}">
+                        <x-ui-icon name="edit" class="icon" />
+                    </a>
                     @if ($survey->status === 'approved' && (! $survey->is_closed || ! in_array($status, ['Deadline passed', 'Target reached'])))
                         <form method="POST" action="{{ route('surveys.toggle-close', $survey) }}">
                             @csrf
                             @method('PATCH')
-                            <button class="inbox-link" type="submit">{{ $survey->is_closed ? 'Reopen survey' : 'Close survey' }}</button>
+                            <button class="icon-button" type="submit" title="{{ $survey->is_closed ? 'Reopen survey' : 'Close survey' }}"
+                                aria-label="{{ $survey->is_closed ? 'Reopen' : 'Close' }} {{ $survey->title }}">
+                                <x-ui-icon name="{{ $survey->is_closed ? 'check' : 'close' }}" class="icon" />
+                            </button>
                         </form>
                     @endif
                     @if ($survey->responses_count === 0)
                         <form method="POST" action="{{ route('surveys.destroy', $survey) }}" onsubmit="return confirm('Delete this survey permanently?')">
                             @csrf
                             @method('DELETE')
-                            <button class="inbox-link" type="submit">Delete survey</button>
+                            <button class="icon-button icon-button-danger" type="submit" title="Delete survey" aria-label="Delete {{ $survey->title }}">
+                                <x-ui-icon name="trash" class="icon" />
+                            </button>
                         </form>
                     @endif
                 </div>

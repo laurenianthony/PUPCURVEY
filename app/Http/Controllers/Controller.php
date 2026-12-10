@@ -2,7 +2,5 @@
 
 namespace App\Http\Controllers;
 
-abstract class Controller
-{
-    //
-}
+// Serve as the base controller class for all application controllers.
+abstract class Controller {}

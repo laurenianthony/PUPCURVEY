@@ -1,38 +1,542 @@
-.survey-page .page-head { display: block; margin-bottom: .35rem; }
-.survey-page .page-head > * + * { margin-top: .6rem; }
-.survey-back, .survey-add { display: inline-block; color: #800000; font-size: .9rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
-.survey-page .panel { min-width: 0; }
-.survey-page .panel > .btn { justify-self: start; }
-.survey-page h1, .survey-page legend { overflow-wrap: anywhere; }
-.survey-page fieldset { min-width: 0; }
-.survey-audience > legend, .survey-question > legend, .survey-editor > legend, .survey-options > legend, .survey-grid-row > legend { font-weight: 650; margin-bottom: .55rem; }
-.survey-check, .survey-choices label { display: flex; align-items: center; gap: .6rem; min-height: 2.5rem; font-weight: 450; cursor: pointer; }
-.survey-page input:is([type="radio"], [type="checkbox"]) { width: 1.05rem; height: 1.05rem; flex: none; color: #800000; accent-color: #800000; }
-.survey-choices, .survey-scale { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; }
-.survey-choices, .survey-scale, .survey-question { min-width: 0; }
-.survey-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.survey-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-.survey-line input:not([type="checkbox"]) { flex: 1; min-width: 8rem; width: auto; }
-.survey-page .field, .survey-page .survey-options { min-width: 0; }
-.survey-page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { width: 100%; max-width: 100%; border: 1px solid #cfc5c5; border-radius: .55rem; padding: .65rem .8rem; }
-.survey-page .survey-line > input { flex: 1; width: auto; }
-.survey-page select { padding-right: 2.3rem; }
-.survey-remove { color: #793939; font-size: .875rem; padding: .4rem .2rem; text-decoration: underline; text-underline-offset: .2em; }
-.survey-remove:disabled { opacity: .5; }
-.survey-editor { border: 1px solid var(--student-card-border); padding: 1rem; border-radius: .7rem; background: #fcfaf9; }
-.survey-editor > legend { padding: 0 .35rem; }
-.survey-options > .survey-line { margin-bottom: .55rem; }
-.survey-question + .survey-question { margin-top: 1.5rem; }
-.survey-question { border-bottom: 1px solid #e8dedd; padding-bottom: 1rem; }
-.survey-question:last-child { border-bottom: none; padding-bottom: 0; }
-.survey-required { font-size: .75rem; font-weight: 550; color: #805456; margin-left: .3rem; }
-.survey-grid-row { border: 1px solid var(--student-card-border); padding: .75rem; background: #faf7f6; border-radius: .45rem; margin-top: .8rem; }
-.survey-grid-row > legend { float: left; width: 100%; }
-.survey-grid-row > .survey-choices { clear: both; }
-.survey-identity { background: #f5e8e7; color: #603638; border-radius: .5rem; padding: .5rem .75rem; font-size: .875rem; width: fit-content; }
-.survey-error { border-left: 3px solid #800000; padding: .75rem 1rem; background: #fff0f1; color: #751423; }
-.survey-page .survey-scale-label { font-size: .875rem; }
+/* Layout adjustments for the survey page header. */
+.survey-page .page-head {
+    display: block;
+    margin-bottom: .35rem;
+}
+
+.survey-page .page-head>*+* {
+    margin-top: .6rem;
+}
+
+/* Two-column layout for the survey builder and live preview. */
+.survey-builder-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, .85fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+/* Vertical stack for the form fields in the builder. */
+.survey-builder-fields {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+/* Styling for panels within the survey builder. */
+.survey-builder-fields>.panel {
+    border-color: rgb(212 175 55 / 42%);
+    background: linear-gradient(140deg, #fff, #fffdfa);
+    box-shadow: 0 .35rem 1.1rem rgb(50 23 31 / 4%);
+}
+
+.survey-builder-fields .field input,
+.survey-builder-fields .field select,
+.survey-builder-fields .field textarea {
+    min-height: 2.9rem;
+}
+
+.survey-builder-fields .field textarea {
+    min-height: auto;
+}
+
+/* Add a gold accent before section headings. */
+.survey-builder-fields .panel>h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.survey-builder-fields .panel>h2::before {
+    width: .3rem;
+    height: 1.3rem;
+    border-radius: 2px;
+    background: var(--gold);
+    content: "";
+}
+
+/* Sticky positioning for the live preview sidebar. */
+.survey-live-preview {
+    position: sticky;
+    top: 1rem;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgb(212 175 55 / 55%);
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 82%);
+    box-shadow: 0 .6rem 1.7rem rgb(47 24 31 / 7%);
+    backdrop-filter: blur(14px);
+}
+
+.survey-live-preview>summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid #eee6d4;
+    color: #38282e;
+    list-style: none;
+}
+
+.survey-live-preview>summary::-webkit-details-marker {
+    display: none;
+}
+
+.survey-live-preview>summary>span {
+    display: grid;
+    gap: .15rem;
+}
+
+.survey-live-preview>summary .eyebrow {
+    margin: 0;
+}
+
+.survey-live-preview>summary strong {
+    font-size: .9rem;
+}
+
+/* Rotate the chevron icon when the preview is expanded. */
+.survey-live-preview[open]>summary>.icon {
+    transform: rotate(180deg);
+}
+
+.survey-live-preview>summary .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: #6a1428;
+    transition: transform .16s ease;
+}
+
+/* Content layout inside the live preview. */
+.survey-preview-content {
+    display: grid;
+    gap: .85rem;
+    padding: 1.1rem;
+}
+
+.survey-preview-author,
+.survey-detail-author {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.survey-preview-author>span:last-child {
+    display: grid;
+    gap: .08rem;
+}
+
+.survey-preview-author strong {
+    color: #34282d;
+    font-size: .82rem;
+}
+
+.survey-preview-author small {
+    color: var(--muted);
+    font-size: .72rem;
+}
+
+.survey-preview-content>h2 {
+    font-size: 1.3rem;
+}
+
+.survey-preview-content>p {
+    font-size: .86rem;
+}
+
+.survey-preview-count {
+    color: #76570e;
+    font-size: .75rem;
+    font-weight: 750;
+}
+
+.survey-preview-section {
+    display: grid;
+    gap: .55rem;
+    padding-top: .75rem;
+    border-top: 1px solid #eee6e4;
+}
+
+.survey-preview-section>h3 {
+    font-size: 1rem;
+}
+
+/* Individual question cards in the preview. */
+.survey-preview-question {
+    padding: .7rem;
+    border: 1px solid #eee6e4;
+    border-radius: .7rem;
+    background: rgb(255 255 255 / 88%);
+}
+
+.survey-preview-question>p {
+    color: #33282d;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.survey-preview-type,
+.survey-preview-required {
+    display: inline-flex;
+    margin: .45rem .3rem 0 0;
+    padding: .2rem .45rem;
+    border-radius: 999px;
+    background: #f5f0e7;
+    color: #594c46;
+    font-size: .66rem;
+    font-weight: 700;
+}
+
+.survey-preview-required {
+    background: #fff1d2;
+    color: #6a4b09;
+}
+
+.survey-preview-question ul {
+    display: grid;
+    gap: .25rem;
+    margin: .5rem 0 0;
+    padding-inline-start: 1.15rem;
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+/* Styling for navigation and add buttons. */
+.survey-back,
+.survey-add {
+    display: inline-block;
+    color: #800000;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.survey-page .panel {
+    min-width: 0;
+}
+
+.survey-page .panel>.btn {
+    justify-self: start;
+}
+
+.survey-page h1,
+.survey-page legend {
+    overflow-wrap: anywhere;
+}
+
+.survey-page fieldset {
+    min-width: 0;
+}
+
+.survey-audience>legend,
+.survey-question>legend,
+.survey-editor>legend,
+.survey-options>legend,
+.survey-grid-row>legend {
+    font-weight: 650;
+    margin-bottom: .55rem;
+}
+
+/* Styling for checkbox and radio labels. */
+.survey-check,
+.survey-choices label {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 2.5rem;
+    font-weight: 450;
+    cursor: pointer;
+}
+
+.survey-page input:is([type="radio"], [type="checkbox"]) {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    color: #800000;
+    accent-color: #800000;
+}
+
+.survey-choices,
+.survey-scale {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    align-items: center;
+}
+
+.survey-choices,
+.survey-scale,
+.survey-question {
+    min-width: 0;
+}
+
+/* Grid layout for pairing fields. */
+.survey-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.survey-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+.survey-line input:not([type="checkbox"]) {
+    flex: 1;
+    min-width: 8rem;
+    width: auto;
+}
+
+.survey-page .field,
+.survey-page .survey-options {
+    min-width: 0;
+}
+
+/* Standardize form input styling within the survey page. */
+.survey-page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid #cfc5c5;
+    border-radius: .55rem;
+    padding: .65rem .8rem;
+}
+
+.survey-page .survey-line>input {
+    flex: 1;
+    width: auto;
+}
+
+.survey-page select {
+    padding-right: 2.3rem;
+}
+
+.survey-remove {
+    color: #793939;
+    font-size: .875rem;
+    padding: .4rem .2rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.survey-remove:disabled {
+    opacity: .5;
+}
+
+/* Styling for the survey question editor block. */
+.survey-editor {
+    border: 1px solid var(--student-card-border);
+    padding: 1rem;
+    border-radius: .7rem;
+    background: #fcfaf9;
+}
+
+.survey-editor>legend {
+    padding: 0 .35rem;
+}
+
+.survey-options>.survey-line {
+    margin-bottom: .55rem;
+}
+
+.survey-question+.survey-question {
+    margin-top: 1.5rem;
+}
+
+.survey-question {
+    border-bottom: 1px solid #e8dedd;
+    padding-bottom: 1rem;
+}
+
+.survey-question:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.survey-required {
+    font-size: .75rem;
+    font-weight: 550;
+    color: #805456;
+    margin-left: .3rem;
+}
+
+.survey-grid-row {
+    border: 1px solid var(--student-card-border);
+    padding: .75rem;
+    background: #faf7f6;
+    border-radius: .45rem;
+    margin-top: .8rem;
+}
+
+.survey-grid-row>legend {
+    float: left;
+    width: 100%;
+}
+
+.survey-grid-row>.survey-choices {
+    clear: both;
+}
+
+.survey-identity {
+    background: #f5e8e7;
+    color: #603638;
+    border-radius: .5rem;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    width: fit-content;
+}
+
+.survey-error {
+    border-inline-start: 3px solid var(--gold);
+    padding: .75rem 1rem;
+    background: #fff0f1;
+    color: #751423;
+}
+
+.survey-page .survey-scale-label {
+    font-size: .875rem;
+}
+
+/* Layout for the read-only survey details page. */
+.survey-detail-page {
+    display: grid;
+    gap: 1rem;
+}
+
+.survey-detail-card {
+    display: grid;
+    gap: .9rem;
+    border-color: rgb(212 175 55 / 48%);
+    background: linear-gradient(135deg, #fff, #fffaf1);
+}
+
+.survey-detail-author {
+    margin-bottom: .15rem;
+}
+
+.survey-detail-author .eyebrow {
+    margin: 0;
+}
+
+.survey-detail-creator {
+    color: #372b30;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.survey-detail-card h1 {
+    margin: 0;
+}
+
+.survey-detail-card .lead {
+    max-width: 55rem;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.survey-detail-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .7rem;
+    margin-top: .2rem;
+}
+
+.survey-detail-facts>div {
+    padding: .75rem;
+    border: 1px solid #eee3d7;
+    border-radius: .65rem;
+    background: rgb(255 255 255 / 82%);
+}
+
+.survey-detail-facts dt {
+    color: #6b5b54;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.survey-detail-facts dd {
+    margin-top: .18rem;
+    color: #32262b;
+    font-size: .85rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.readonly-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    padding: .75rem .85rem;
+    border-inline-start: 3px solid var(--gold);
+    border-radius: .55rem;
+    background: #fff8df;
+    color: #5e4710;
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+.readonly-notice .icon {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.survey-detail-questions {
+    display: grid;
+    gap: .85rem;
+}
+
+.survey-detail-section {
+    display: grid;
+    gap: .65rem;
+}
+
+.survey-detail-section>.eyebrow {
+    margin: 0;
+}
+
+.survey-detail-section>.muted {
+    white-space: pre-line;
+}
+
+.survey-detail-question {
+    padding: .9rem 0;
+    border-top: 1px solid #eee6e4;
+}
+
+.survey-detail-question h3 {
+    font-size: 1rem;
+}
+
+.survey-detail-question>ul {
+    display: grid;
+    gap: .3rem;
+    margin: .55rem 0 0;
+    padding-inline-start: 1.25rem;
+    color: var(--muted);
+}
+
+/* Responsive adjustments for smaller screens. */
 @media (max-width: 38rem) {
-    .survey-pair { grid-template-columns: 1fr; }
-    .survey-editor { padding: .8rem; }
+    .survey-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .survey-editor {
+        padding: .8rem;
+    }
+
+    .survey-builder-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .survey-live-preview {
+        position: static;
+        grid-row: 2;
+    }
 }

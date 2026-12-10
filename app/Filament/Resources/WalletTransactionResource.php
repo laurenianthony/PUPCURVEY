@@ -14,16 +14,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class WalletTransactionResource extends Resource
 {
+    // Bind this resource to the WalletTransaction model.
     protected static ?string $model = WalletTransaction::class;
 
+    // Set the icon shown in the admin sidebar.
     protected static ?string $navigationIcon = 'heroicon-o-banknotes';
 
+    // Set the label displayed in the admin sidebar.
     protected static ?string $navigationLabel = 'Wallet Ledger';
 
+    // Group this resource under Wallet & Rewards in the sidebar.
     protected static ?string $navigationGroup = 'Wallet & Rewards';
 
+    // Sort order within the navigation group.
     protected static ?int $navigationSort = 2;
 
+    // Disable the form schema since this resource is strictly read-only.
     public static function form(Form $form): Form
     {
         return $form->schema([]);
@@ -44,6 +50,7 @@ class WalletTransactionResource extends Resource
                 TextColumn::make('user.name')
                     ->label('Student')
                     ->searchable(),
+                // Display transaction types with distinct color badges.
                 TextColumn::make('type')
                     ->badge()
                     ->colors([
@@ -55,10 +62,11 @@ class WalletTransactionResource extends Resource
                     ->label('Professor')
                     ->searchable()
                     ->placeholder('—'),
+                // Format amounts with a sign prefix and color-code positive or negative values.
                 TextColumn::make('amount')
                     ->sortable()
-                    ->formatStateUsing(fn ($state): string => (int) $state > 0 ? '+'.$state : (string) $state)
-                    ->color(fn ($state): string => (int) $state > 0 ? 'success' : 'danger'),
+                    ->formatStateUsing(fn($state): string => (int) $state > 0 ? '+' . $state : (string) $state)
+                    ->color(fn($state): string => (int) $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('description')
                     ->searchable()
                     ->wrap(),
@@ -75,6 +83,7 @@ class WalletTransactionResource extends Resource
             ]);
     }
 
+    // Eager-load related models to optimize database queries.
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
@@ -82,21 +91,25 @@ class WalletTransactionResource extends Resource
             ->latest();
     }
 
+    // Disable record creation since this ledger is system-generated only.
     public static function canCreate(): bool
     {
         return false;
     }
 
+    // Disable editing to maintain ledger integrity.
     public static function canEdit(Model $record): bool
     {
         return false;
     }
 
+    // Disable deleting to maintain audit trail history.
     public static function canDelete(Model $record): bool
     {
         return false;
     }
 
+    // Register the only page available for this resource.
     public static function getPages(): array
     {
         return [

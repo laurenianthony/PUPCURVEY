@@ -9,7 +9,7 @@ class AdminLogoutResponse implements LogoutResponse
 {
     public function toResponse($request): RedirectResponse
     {
-        // Use the error notice style for sign out feedback.
+        // Redirect the admin to the public homepage with a sign-out notice styled as an error.
         return redirect()->route('home')->with('error', 'You have signed out.');
     }
 }

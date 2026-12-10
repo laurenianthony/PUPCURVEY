@@ -12,8 +12,10 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        // Send a GET request to the application root.
         $response = $this->get('/');
 
+        // Assert that the response returns a 200 OK status code.
         $response->assertStatus(200);
     }
 }

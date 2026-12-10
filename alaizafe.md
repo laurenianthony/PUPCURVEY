@@ -1,4 +1,4 @@
-# PUPCURVEY Backend-to-Frontend Integration Contract (v2.0 — UI & Role Upgrades)
+# PUPCurvey Backend-to-Frontend Integration Contract (v2.0 — UI & Role Upgrades)
 
 Update and build the frontend Blade/Tailwind/Alpine.js views in PUP Maroon (`#800000`) and Gold (`#D4AF37`) to connect directly to our upgraded Laravel backend routes, shared sidebar variables, filter query parameters, persistent notifications, and professor role endpoints. Do NOT modify backend controllers, routes, migrations, or Filament resources.
 

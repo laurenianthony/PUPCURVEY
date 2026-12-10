@@ -34,6 +34,8 @@
             <form class="stack" method="POST" action="{{ route('responses.store', $survey) }}" x-data="surveyResponse" @submit="prepare($event)">
                 @csrf
                 <input type="hidden" name="answers_json" x-ref="answers">
+                @error('answers')<p class="notice notice-error" role="alert">{{ $message }}</p>@enderror
+                @error('answers_json')<p class="notice notice-error" role="alert">{{ $message }}</p>@enderror
                 @foreach ($survey->schema['sections'] ?? [] as $section)
                     <section class="panel stack">
                         @if (!empty($section['title']))<h2>{{ $section['title'] }}</h2>@endif

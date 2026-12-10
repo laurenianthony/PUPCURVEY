@@ -9,7 +9,10 @@ class ErrorPageTest extends TestCase
 {
     public function test_error_pages_show_status_codes_and_recovery_guidance(): void
     {
+        // Disable debug mode to ensure the custom error pages are rendered.
         config(['app.debug' => false]);
+
+        // Define the expected status codes and their corresponding headings.
         $pages = [
             401 => 'Sign in to continue',
             403 => 'Access denied',
@@ -21,9 +24,12 @@ class ErrorPageTest extends TestCase
             503 => 'Temporarily unavailable',
         ];
 
+        // Loop through each status code to test the custom error page.
         foreach ($pages as $code => $heading) {
-            Route::get("/test-errors/{$code}", fn () => abort($code));
+            // Register a temporary route that aborts with the specific status code.
+            Route::get("/test-errors/{$code}", fn() => abort($code));
 
+            // Assert that the error page renders correctly with the expected content.
             $this->get("/test-errors/{$code}")
                 ->assertStatus($code)
                 ->assertSee($heading)
@@ -32,14 +38,17 @@ class ErrorPageTest extends TestCase
                 ->assertSee('Return home');
         }
 
+        // Assert that a non-existent route returns a 404 error page.
         $this->get('/missing-page')
             ->assertNotFound()
             ->assertSee('Page not found')
             ->assertSee('<p class="error-code">404</p>', false)
             ->assertSee('Return home');
 
-        Route::get('/test-errors/method', fn () => response('OK'));
+        // Register a temporary route that only accepts GET requests.
+        Route::get('/test-errors/method', fn() => response('OK'));
 
+        // Assert that sending a POST request returns a 405 error page.
         $this->post('/test-errors/method')
             ->assertStatus(405)
             ->assertSee('Action unavailable')

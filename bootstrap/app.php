@@ -6,11 +6,14 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
+        // Register the web, console, and broadcast channel routes.
+        web: __DIR__ . '/../routes/web.php',
+        commands: __DIR__ . '/../routes/console.php',
+        channels: __DIR__ . '/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Register custom route middleware aliases for access control.
         $middleware->alias([
             'active.student' => \App\Http\Middleware\EnsureUserIsActive::class,
             'professor' => \App\Http\Middleware\EnsureUserIsProfessor::class,

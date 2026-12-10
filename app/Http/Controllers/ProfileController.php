@@ -16,6 +16,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        // Render the profile edit view with the authenticated user's data.
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
@@ -26,14 +27,18 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        // Fill the user model with the validated profile data.
         $request->user()->fill($request->validated());
 
+        // Reset email verification if the email address has changed.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
 
+        // Persist the updated user details to the database.
         $request->user()->save();
 
+        // Redirect back to the profile edit page with a success status.
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
@@ -42,19 +47,24 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Validate the user's password using a dedicated error bag before deletion.
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
 
+        // Log the user out before deleting their account.
         Auth::logout();
 
+        // Permanently delete the user record from the database.
         $user->delete();
 
+        // Invalidate the session and regenerate the CSRF token for security.
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        // Redirect the user to the homepage.
         return Redirect::to('/');
     }
 }

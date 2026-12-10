@@ -5,6 +5,7 @@
         @csrf
         <label class="field" for="password">Current password
             <x-password-input id="password" name="password" autocomplete="current-password" required autofocus />
+            @error('password')<span class="field-error">{{ $message }}</span>@enderror
         </label>
         <button type="submit" class="btn account-submit">Confirm password</button>
     </form>

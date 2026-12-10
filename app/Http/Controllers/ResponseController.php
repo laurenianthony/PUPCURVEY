@@ -20,38 +20,45 @@ class ResponseController extends Controller
     {
         $user = $request->user();
 
+        // Prevent users from answering their own surveys.
         if ($survey->user_id === $user->id) {
             return redirect()->route('surveys.index')
                 ->with('error', 'You cannot answer your own survey.');
         }
 
+        // Ensure the survey is still accepting responses.
         if (! $survey->isAcceptingResponses()) {
             return redirect()->route('surveys.index')
                 ->with('error', 'This survey is closed or no longer accepting responses.');
         }
 
+        // Ensure the user meets the target program and year level requirements.
         if (! $survey->isEligibleUser($user)) {
             return redirect()->route('surveys.index')
                 ->with('error', 'You do not meet the target Program or Year Level requirements for this survey.');
         }
 
+        // Prevent duplicate submissions from the same user.
         if ($survey->responses()->where('user_id', $user->id)->exists()) {
             return redirect()->route('surveys.index')
                 ->with('error', 'You have already submitted a response to this survey.');
         }
 
+        // Validate that the answers are submitted as valid JSON.
         $request->validate([
             'answers_json' => ['required', 'json'],
         ]);
 
         $answers = json_decode($request->answers_json, true);
 
+        // Ensure the decoded JSON is a valid array.
         if (! is_array($answers)) {
             return back()->withInput()->withErrors([
                 'answers' => 'The submitted answers must be a JSON object or array.',
             ]);
         }
 
+        // Loop through all questions to ensure required ones have answers.
         foreach ($survey->schema['sections'] ?? [] as $section) {
             foreach ($section['questions'] ?? [] as $question) {
                 if (! empty($question['required']) && blank($answers[$question['id']] ?? null)) {
@@ -64,17 +71,21 @@ class ResponseController extends Controller
 
         try {
             DB::transaction(function () use ($survey, $user, $answers) {
+                // Save the user's response to the survey.
                 Response::create([
                     'survey_id' => $survey->id,
                     'user_id' => $user->id,
                     'answers' => $answers,
                 ]);
 
+                // Lock the user row to prevent concurrent balance updates.
                 $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
                 $lockedUser->increment('wallet_balance', 1);
 
+                // Send a notification to the user that they earned a point.
                 $lockedUser->notify(new PointsEarnedNotification($survey->title));
 
+                // Log the wallet transaction as a survey answer reward.
                 WalletTransaction::create([
                     'user_id' => $user->id,
                     'professor_id' => null,
@@ -83,12 +94,16 @@ class ResponseController extends Controller
                     'description' => "Answered: {$survey->title}",
                 ]);
 
-                if ($survey->target_respondents !== null
-                    && $survey->responses()->count() >= $survey->target_respondents) {
+                // Automatically close the survey if the target respondent count is reached.
+                if (
+                    $survey->target_respondents !== null
+                    && $survey->responses()->count() >= $survey->target_respondents
+                ) {
                     $survey->update(['is_closed' => true]);
                 }
             });
         } catch (UniqueConstraintViolationException) {
+            // Handle race conditions where a duplicate submission attempts to insert.
             return redirect()->route('surveys.index')
                 ->with('error', 'You have already submitted a response to this survey.');
         }
@@ -98,12 +113,14 @@ class ResponseController extends Controller
 
     public function results(Request $request, Survey $survey): View
     {
+        // Only the survey creator can view the results.
         abort_if($survey->user_id !== $request->user()->id, 403);
 
         $responses = $survey->responses()->with('respondent')->latest()->get();
         $questions = $this->flattenQuestions($survey);
         $summary = [];
 
+        // Build a summary of aggregated data for each question.
         foreach ($questions as $question) {
             $questionId = $question['id'];
             $type = $question['type'] ?? '';
@@ -118,6 +135,7 @@ class ResponseController extends Controller
                 'total_answered' => $answeredResponses->count(),
             ];
 
+            // Aggregate choice-based answers with counts and percentages.
             if (in_array($type, ['multiple_choice', 'checkboxes', 'dropdown'], true)) {
                 $counts = [];
                 $choiceLabels = $this->choiceLabels($question['options'] ?? []);
@@ -146,6 +164,7 @@ class ResponseController extends Controller
                     ];
                 }
             } elseif ($type === 'linear_scale') {
+                // Aggregate linear scale answers and calculate the weighted mean.
                 $counts = [];
                 $minimum = $question['min'] ?? $question['scale_min'] ?? null;
                 $maximum = $question['max'] ?? $question['scale_max'] ?? null;
@@ -176,6 +195,7 @@ class ResponseController extends Controller
                     ? round($sum / $numericAnswerCount, 2)
                     : null;
             } elseif (in_array($type, ['multiple_choice_grid', 'checkbox_grid'], true)) {
+                // Aggregate grid answers into a matrix of row and column counts.
                 $rowLabels = $this->choiceLabels($question['rows'] ?? []);
                 $columnLabels = $this->choiceLabels($question['columns'] ?? $question['options'] ?? []);
                 $counts = [];
@@ -210,8 +230,9 @@ class ResponseController extends Controller
 
                 $questionSummary['counts'] = $counts;
             } elseif (in_array($type, ['short_answer', 'paragraph', 'date', 'time'], true)) {
+                // Collect raw text entries for open-ended answers.
                 $questionSummary['entries'] = $answeredResponses
-                    ->map(fn (Response $response) => (string) $response->answers[$questionId])
+                    ->map(fn(Response $response) => (string) $response->answers[$questionId])
                     ->values()
                     ->all();
             }
@@ -219,6 +240,7 @@ class ResponseController extends Controller
             $summary[$questionId] = $questionSummary;
         }
 
+        // Map each response into a structure that may include or hide respondent identity.
         $individualResponses = $responses->values()->map(function (Response $response, int $index) use ($survey) {
             $respondent = $response->respondent;
             $identity = $survey->collect_respondent_info
@@ -227,7 +249,7 @@ class ResponseController extends Controller
                     'student_id' => $respondent?->student_id,
                 ]
                 : [
-                    'name' => 'Respondent #'.($index + 1),
+                    'name' => 'Respondent #' . ($index + 1),
                 ];
 
             return [
@@ -244,10 +266,12 @@ class ResponseController extends Controller
 
     public function exportCsv(Request $request, Survey $survey): StreamedResponse
     {
+        // Only the survey creator can export results.
         abort_if($survey->user_id !== $request->user()->id, 403);
 
         return response()->streamDownload(function () use ($survey) {
             $handle = fopen('php://output', 'w');
+            // Output a UTF-8 BOM to ensure spreadsheet software reads special characters correctly.
             fwrite($handle, "\xEF\xBB\xBF");
 
             $questions = $this->flattenQuestions($survey);
@@ -281,6 +305,7 @@ class ResponseController extends Controller
                 foreach ($questions as $question) {
                     $answer = $response->answers[$question['id']] ?? null;
 
+                    // Normalize complex answer formats (arrays, booleans) for CSV output.
                     if (is_array($answer)) {
                         $answer = json_encode($answer, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     } elseif (is_bool($answer)) {
@@ -296,21 +321,25 @@ class ResponseController extends Controller
             }
 
             fclose($handle);
-        }, "pupulse-survey-{$survey->id}.csv", ['Content-Type' => 'text/csv']);
+        }, "pupcurvey-survey-{$survey->id}.csv", ['Content-Type' => 'text/csv']);
     }
 
     /**
+     * Extract and flatten all questions from the survey schema.
+     *
      * @return array<int, array<string, mixed>>
      */
     private function flattenQuestions(Survey $survey): array
     {
         return collect($survey->schema['sections'] ?? [])
-            ->flatMap(fn (array $section) => $section['questions'] ?? [])
+            ->flatMap(fn(array $section) => $section['questions'] ?? [])
             ->values()
             ->all();
     }
 
     /**
+     * Map choice values to their human-readable labels.
+     *
      * @return array<string, string>
      */
     private function choiceLabels(array $choices): array

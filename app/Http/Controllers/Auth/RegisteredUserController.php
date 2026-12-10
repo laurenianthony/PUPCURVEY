@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Filament\Resources\PendingUserResource;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AdminQueueNotification;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +22,7 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
+        // Render the registration form.
         return view('auth.register');
     }
 
@@ -30,6 +33,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validate all incoming registration fields, including student ID format and password strength.
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'student_id' => ['required', 'string', 'unique:users,student_id', 'regex:/^\d{4}-\d{5}-CL-\d$/'],
@@ -39,6 +43,7 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Create a new user account with a pending status pending admin approval.
         $user = User::create([
             'name' => $request->name,
             'student_id' => strtoupper($request->student_id),
@@ -49,14 +54,26 @@ class RegisteredUserController extends Controller
             'role' => 'user',
             'status' => 'pending',
             'wallet_balance' => 0,
+            'last_login_at' => now(),
         ]);
 
+        // Send a real-time notification to the admin panel queue for verification.
+        AdminQueueNotification::send(
+            title: 'Student verification awaiting review',
+            body: "{$user->name} registered and is waiting for student ID verification.",
+            url: PendingUserResource::getUrl(panel: 'admin'),
+            actionLabel: 'Review verification',
+            icon: 'heroicon-o-identification',
+        );
+
+        // Dispatch the Registered event for listeners to handle.
         event(new Registered($user));
 
+        // Log the user in immediately so they can access the pending verification screen.
         Auth::login($user);
 
         // Welcome new users while their account awaits verification.
         return redirect()->route('verification.pending')
-            ->with('success', 'Welcome to PUPulse, '.$user->name.'! Your account is waiting for verification.');
+            ->with('success', 'Welcome to PUPCurvey, ' . $user->name . '! Your account is waiting for verification.');
     }
 }

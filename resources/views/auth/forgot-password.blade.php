@@ -5,6 +5,7 @@
         @csrf
         <label class="field" for="email">Email address
             <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
+            @error('email')<span class="field-error">{{ $message }}</span>@enderror
         </label>
         <button type="submit" class="btn account-submit">Email reset link</button>
     </form>

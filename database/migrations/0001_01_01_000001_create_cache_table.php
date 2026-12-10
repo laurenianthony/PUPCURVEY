@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Create the table used for storing cached data.
         Schema::create('cache', function (Blueprint $table) {
             $table->string('key')->primary();
             $table->mediumText('value');
             $table->integer('expiration');
         });
 
+        // Create the table used for managing distributed cache locks.
         Schema::create('cache_locks', function (Blueprint $table) {
             $table->string('key')->primary();
             $table->string('owner');
@@ -29,6 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Drop both cache tables.
         Schema::dropIfExists('cache');
         Schema::dropIfExists('cache_locks');
     }

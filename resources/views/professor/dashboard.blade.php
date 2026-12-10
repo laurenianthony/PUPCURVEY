@@ -1,49 +1,83 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">Professor Redemptions</h2>
-            <span class="text-sm text-gray-600">{{ $professor->name }}</span>
+    <x-slot:title>Professor dashboard</x-slot:title>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Professor workspace</p>
+            <h1>Redemption requests</h1>
+            <p class="lead">Review points students have redeemed with you and mark them verified.</p>
         </div>
-    </x-slot>
+        <span class="role-badge role-badge-heading">Professor</span>
+    </header>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-            @forelse ($transactions as $transaction)
-                <article class="rounded-lg bg-white p-5 shadow-sm ring-1 ring-gray-200">
-                    <div class="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                            <h3 class="font-semibold text-gray-900">{{ $transaction->user?->name ?? 'Student account' }}</h3>
-                            <p class="mt-1 text-sm text-gray-600">
-                                Student ID: {{ $transaction->user?->student_id ?? 'N/A' }}
-                                · {{ $transaction->user?->program ?? 'N/A' }}
-                                · Year {{ $transaction->user?->year_level ?? 'N/A' }}
-                            </p>
-                            <p class="mt-2 text-sm text-gray-700">{{ $transaction->description }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ $transaction->created_at?->format('M d, Y h:i A') }}</p>
-                        </div>
+    <section class="workspace-metrics professor-metrics" aria-label="Your dashboard metrics">
+        <a class="workspace-metric" href="{{ route('professor.dashboard', ['redemption_status' => 'pending']) }}#redemptions">
+            <span class="workspace-metric-icon"><x-ui-icon name="clock" class="icon" /></span>
+            <div><p>Needs verification</p><strong>{{ number_format($pendingRedemptionsCount) }}</strong></div>
+        </a>
+        <a class="workspace-metric" href="{{ route('professor.dashboard', ['redemption_status' => 'verified']) }}#redemptions">
+            <span class="workspace-metric-icon"><x-ui-icon name="check" class="icon" /></span>
+            <div><p>Verified redemptions</p><strong>{{ number_format($verifiedRedemptionsCount) }}</strong></div>
+        </a>
+        <a class="workspace-metric" href="{{ route('professor.dashboard') }}#redemptions">
+            <span class="workspace-metric-icon"><x-ui-icon name="wallet" class="icon" /></span>
+            <div><p>Points redeemed with you</p><strong>{{ number_format($pointsRedeemed) }}</strong></div>
+        </a>
+        <a class="workspace-metric" href="{{ route('professor.surveys.index') }}">
+            <span class="workspace-metric-icon"><x-ui-icon name="survey" class="icon" /></span>
+            <div><p>Published surveys</p><strong>{{ number_format($publishedSurveysCount) }}</strong></div>
+        </a>
+    </section>
 
-                        <div class="flex items-center gap-3">
-                            <span class="font-semibold text-amber-700">{{ abs($transaction->amount) }} points</span>
-                            @if ($transaction->verified_at)
-                                <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-                                    Verified {{ $transaction->verified_at->format('M d, Y h:i A') }}
-                                </span>
-                            @else
-                                <form method="POST" action="{{ route('professor.redemptions.verify', $transaction) }}">
-                                    @csrf
-                                    <x-primary-button>{{ __('Verify redemption') }}</x-primary-button>
-                                </form>
-                            @endif
-                        </div>
+    @if ($redemptionStatus)
+        <p class="notice" role="status">
+            Showing {{ $redemptionStatus }} redemptions.
+            <a href="{{ route('professor.dashboard') }}#redemptions">Show all redemptions</a>
+        </p>
+    @endif
+
+    <div class="redemption-list" id="redemptions">
+        @forelse ($redemptions as $transaction)
+            <article class="panel redemption-card">
+                <div class="redemption-student">
+                    <span class="student-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($transaction->user?->name ?? 'S', 0, 1)) }}</span>
+                    <div>
+                        <h2>{{ $transaction->user?->name ?? 'Student account' }}</h2>
+                        <p class="meta">
+                            {{ $transaction->user?->student_id ?? 'Student ID unavailable' }}
+                            <span aria-hidden="true">·</span> {{ $transaction->user?->program ?? 'Program unavailable' }}
+                            @if ($transaction->user?->year_level)<span aria-hidden="true">·</span> Year {{ $transaction->user->year_level }}@endif
+                        </p>
                     </div>
-                </article>
-            @empty
-                <div class="rounded-lg bg-white p-8 text-center text-gray-600 shadow-sm ring-1 ring-gray-200">
-                    No redemptions have been assigned to your account yet.
                 </div>
-            @endforelse
-
-            {{ $transactions->links() }}
-        </div>
+                <div class="redemption-detail">
+                    <span class="redemption-points">{{ number_format(abs($transaction->amount)) }} <small>pts</small></span>
+                    <span class="meta">{{ $transaction->created_at?->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT</span>
+                </div>
+                <div class="redemption-status">
+                    @if ($transaction->verified_at)
+                        <span class="status-badge status-verified"><x-ui-icon name="check" class="icon" /> Verified</span>
+                        <time class="meta" datetime="{{ $transaction->verified_at->toIso8601String() }}">
+                            {{ $transaction->verified_at->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT
+                        </time>
+                    @else
+                        <span class="status-badge status-pending">Needs verification</span>
+                        <form method="POST" action="{{ route('professor.redemptions.verify', $transaction) }}">
+                            @csrf
+                            <button class="icon-button icon-button-primary" type="submit" title="Verify redemption"
+                                aria-label="Verify redemption for {{ $transaction->user?->name ?? 'student' }} ({{ abs($transaction->amount) }} points)">
+                                <x-ui-icon name="check" class="icon" />
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </article>
+        @empty
+            <section class="panel empty-state">
+                <span class="empty-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <h2>No redemptions yet</h2>
+                <p class="muted">When students redeem points with you, requests will appear here.</p>
+            </section>
+        @endforelse
     </div>
+    {{ $redemptions->links() }}
 </x-app-layout>

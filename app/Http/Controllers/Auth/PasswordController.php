@@ -15,15 +15,18 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        // Validate the current password and the new password requirements using a specific error bag.
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
+        // Hash and save the new password for the authenticated user.
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
 
+        // Redirect back with a status message confirming the update.
         return back()->with('status', 'password-updated');
     }
 }
