@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // Force HTTPS asset and route URLs in production (Render SSL termination).
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+            URL::forceRootUrl((string) config('app.url'));
         }
 
         // Register the policies for User and Survey models.
