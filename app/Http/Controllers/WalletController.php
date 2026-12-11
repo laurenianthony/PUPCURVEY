@@ -36,7 +36,7 @@ class WalletController extends Controller
 
         // Validate that the selected professor is active and the points amount is valid.
         $request->validate([
-            'professor_id' => ['required', Rule::exists('professors', 'id')->whereRaw('is_active IS TRUE')],
+            'professor_id' => ['required', Rule::exists('professors', 'id')->where(fn ($query) => $query->whereRaw('is_active IS TRUE'))],
             'points' => ['required', 'integer', 'min:1'],
         ]);
 
