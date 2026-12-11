@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\WalletTransaction;
 use App\Models\Survey;
+use App\Notifications\PointsRedeemedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,11 +36,6 @@ class ProfessorDashboardController extends Controller
         // Calculate the total absolute amount of points redeemed.
         $pointsRedeemed = (int) (clone $redemptionQuery)
             ->sum(DB::raw('ABS(amount)'));
-        // Count published, non-demo surveys across the system.
-        $publishedSurveysCount = Survey::query()
-            ->where('status', 'approved')
-            ->whereRaw('is_demo IS FALSE')
-            ->count();
         // Validate and capture the optional redemption status filter.
         $redemptionStatus = $request->validate([
             'redemption_status' => ['nullable', 'in:pending,verified'],
@@ -65,7 +61,6 @@ class ProfessorDashboardController extends Controller
             'pendingRedemptionsCount',
             'verifiedRedemptionsCount',
             'pointsRedeemed',
-            'publishedSurveysCount',
         ));
     }
 
@@ -108,7 +103,19 @@ class ProfessorDashboardController extends Controller
         abort_unless($transaction->type === 'prof_redemption', 404);
 
         // Mark the transaction as verified with the current timestamp.
+        $wasVerified = $transaction->verified_at !== null;
         $transaction->forceFill(['verified_at' => now()])->save();
+
+        if (! $wasVerified) {
+            $points = abs((int) $transaction->amount);
+            $pointsLabel = $points === 1 ? 'pt' : 'pts';
+
+            $transaction->user?->notify(new PointsRedeemedNotification(
+                title: 'Points redeemed',
+                message: "Your {$points} {$pointsLabel} redemption with {$professor->name} was verified.",
+                url: route('inbox.wallet', absolute: false),
+            ));
+        }
 
         // Redirect back to the previous page.
         return back();

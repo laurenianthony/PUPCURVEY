@@ -64,7 +64,12 @@ function storedQuestion(q) {
     const data = { id: q.id, type: q.type, label: q.label.trim(), required: q.required };
     for (const group of optionGroups(q.type)) data[group] = q[group].map(storedChoice);
     if (q.type === 'linear_scale') {
-        Object.assign(data, { min: Number(q.min), max: Number(q.max), min_label: q.min_label, max_label: q.max_label });
+        Object.assign(data, {
+            min: Math.max(1, Math.trunc(Number(q.min) || 1)),
+            max: Math.max(2, Math.trunc(Number(q.max) || 2)),
+            min_label: q.min_label,
+            max_label: q.max_label,
+        });
     }
     return data;
 }

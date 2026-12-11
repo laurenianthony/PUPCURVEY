@@ -22,10 +22,6 @@
             <span class="workspace-metric-icon"><x-ui-icon name="wallet" class="icon" /></span>
             <div><p>Points redeemed with you</p><strong>{{ number_format($pointsRedeemed) }}</strong></div>
         </a>
-        <a class="workspace-metric" href="{{ route('professor.surveys.index') }}">
-            <span class="workspace-metric-icon"><x-ui-icon name="survey" class="icon" /></span>
-            <div><p>Published surveys</p><strong>{{ number_format($publishedSurveysCount) }}</strong></div>
-        </a>
     </section>
 
     @if ($redemptionStatus)

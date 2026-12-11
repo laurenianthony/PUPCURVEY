@@ -82,7 +82,7 @@
                                                     <label class="survey-check"><input data-answer type="radio" name="question_{{ $number }}" value="{{ $value }}" @checked($answer !== null && (string) $answer === (string) $value)> {{ $value }}</label>
                                                 @endforeach
                                             @else
-                                                <input data-answer type="number" min="{{ $min }}" max="{{ $max }}" aria-label="{{ $q['label'] }}" value="{{ $answer }}" @required($required)>
+                                                <input data-answer type="number" inputmode="numeric" min="{{ (int) $min }}" max="{{ (int) $max }}" step="1" aria-label="{{ $q['label'] }}" value="{{ $answer !== '' ? (int) $answer : '' }}" @required($required)>
                                             @endif
                                         </div>
                                         @if (!empty($q['min_label']) || !empty($q['max_label']))

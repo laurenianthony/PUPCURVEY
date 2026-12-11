@@ -43,7 +43,7 @@ $audiences = [
                 @endforeach
                 <div class="survey-pair">
                     <label class="field"><span>Response target <span class="muted">(optional)</span></span>
-                        <input type="number" name="target_respondents" min="1" value="{{ old('target_respondents', $survey?->target_respondents) }}">
+                        <input type="number" name="target_respondents" inputmode="numeric" pattern="[0-9]*" min="1" step="1" value="{{ old('target_respondents', $survey?->target_respondents) }}">
                         @error('target_respondents')<span class="field-error">{{ $message }}</span>@enderror
                     </label>
                     <label class="field"><span>Deadline (UTC) <span class="muted">(optional)</span></span>
@@ -97,8 +97,8 @@ $audiences = [
                             </template>
                             <template x-if="q.type === 'linear_scale'">
                                 <div class="survey-pair">
-                                    <label class="field">Minimum<input type="number" step="1" x-model.number="q.min" required></label>
-                                    <label class="field">Maximum<input type="number" step="1" :min="Number(q.min) + 1" x-model.number="q.max" required></label>
+                                    <label class="field">Minimum<input type="number" inputmode="numeric" min="1" step="1" x-model.number="q.min" required></label>
+                                    <label class="field">Maximum<input type="number" inputmode="numeric" min="2" step="1" :min="Number(q.min) + 1" x-model.number="q.max" required></label>
                                     <label class="field">Minimum label<input x-model="q.min_label"></label>
                                     <label class="field">Maximum label<input x-model="q.max_label"></label>
                                 </div>

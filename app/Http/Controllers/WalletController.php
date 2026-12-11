@@ -69,13 +69,6 @@ class WalletController extends Controller
                 'description' => "Redeemed for {$professor->name}",
             ]);
 
-            // Notify the student that their redemption was successful.
-            $lockedUser->notify(new PointsRedeemedNotification(
-                title: 'Points redeemed',
-                message: "You redeemed {$request->points} {$pointsLabel} for {$professor->name}.",
-                url: route('inbox.wallet', absolute: false),
-            ));
-
             // Notify the professor that they have a new redemption to verify.
             $professor->user?->notify(new PointsRedeemedNotification(
                 title: 'New points redemption',

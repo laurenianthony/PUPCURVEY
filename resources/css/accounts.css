@@ -613,6 +613,34 @@
 
 /* Mobile adjustments for card padding and layout. */
 @media (max-width: 36rem) {
+    .account-nav {
+        min-height: 4rem;
+        gap: .75rem;
+        padding-inline: .75rem;
+        flex-wrap: nowrap;
+    }
+
+    .account-nav .brand {
+        min-width: 0;
+        gap: .45rem;
+        font-size: 1.15rem;
+        white-space: nowrap;
+    }
+
+    .account-nav .brand-mark {
+        width: 2.45rem;
+        height: 2.45rem;
+    }
+
+    .account-campus {
+        max-width: 42%;
+        flex: none;
+        text-align: right;
+        white-space: nowrap;
+        font-size: .95rem;
+        line-height: 1.25;
+    }
+
     .account-page:not(.account-home) .account-stage {
         padding-inline: .5rem;
     }

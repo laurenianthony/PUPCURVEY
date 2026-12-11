@@ -39,7 +39,7 @@
                         </label>
                         <label class="field">
                             Points to redeem
-                            <input type="number" name="points" inputmode="numeric" min="1" max="{{ $user->wallet_balance }}" step="1" value="{{ old('points', 1) }}" required>
+                            <input type="number" name="points" inputmode="numeric" pattern="[0-9]*" min="1" max="{{ max(1, (int) $user->wallet_balance) }}" step="1" value="{{ (int) old('points', 1) }}" required>
                             @error('points')<span class="field-error">{{ $message }}</span>@enderror
                         </label>
                     </div>
