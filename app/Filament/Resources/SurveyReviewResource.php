@@ -152,7 +152,7 @@ class SurveyReviewResource extends Resource
         return parent::getEloquentQuery()
             ->with('creator')
             ->withCount('responses')
-            ->where('is_demo', false)
+            ->whereRaw('is_demo IS FALSE')
             ->latest();
     }
 
@@ -166,7 +166,7 @@ class SurveyReviewResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         $pendingCount = Survey::where('status', 'pending_review')
-            ->where('is_demo', false)
+            ->whereRaw('is_demo IS FALSE')
             ->count();
 
         return $pendingCount > 0 ? (string) $pendingCount : null;

@@ -38,7 +38,7 @@ class ProfessorDashboardController extends Controller
         // Count published, non-demo surveys across the system.
         $publishedSurveysCount = Survey::query()
             ->where('status', 'approved')
-            ->where('is_demo', false)
+            ->whereRaw('is_demo IS FALSE')
             ->count();
         // Validate and capture the optional redemption status filter.
         $redemptionStatus = $request->validate([
