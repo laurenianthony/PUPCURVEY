@@ -102,7 +102,7 @@ class UserResource extends Resource
                 TextColumn::make('program')
                     ->badge()
                     ->sortable()
-                    ->color(fn(string $program): string => match ($program) {
+                    ->color(fn($state): string => match ($state) {
                         'BTLED' => 'warning',
                         'BSENT' => 'success',
                         'BSIT' => 'info',
@@ -125,7 +125,7 @@ class UserResource extends Resource
                     ->badge()
                     ->sortable()
                     ->formatStateUsing(fn(string $state): string => str($state)->headline())
-                    ->color(fn(string $role): string => match ($role) {
+                    ->color(fn($state): string => match ($state) {
                         'user' => 'gray',
                         'professor' => 'info',
                         'admin' => 'danger',

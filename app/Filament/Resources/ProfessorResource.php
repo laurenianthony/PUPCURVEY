@@ -10,7 +10,6 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables\Actions\DeleteAction;
 use Filament\Tables\Actions\EditAction;
@@ -50,14 +49,14 @@ class ProfessorResource extends Resource
                     TextInput::make('account_email')
                         ->label('Email address')
                         ->email()
-                        ->required(fn(string $operation): bool => $operation === 'create')
+                        ->required()
                         ->rules(['unique:users,email'])
                         ->maxLength(255),
                     TextInput::make('account_password')
                         ->label('Initial password')
                         ->password()
                         ->revealable()
-                        ->required(fn(string $operation): bool => $operation === 'create')
+                        ->required()
                         ->confirmed()
                         ->minLength(12)
                         ->helperText('Set an initial password and share it with the professor securely.'),
@@ -65,7 +64,7 @@ class ProfessorResource extends Resource
                         ->label('Confirm initial password')
                         ->password()
                         ->revealable()
-                        ->required(fn(Get $get, string $operation): bool => $operation === 'create' && filled($get('account_password'))),
+                        ->required(),
                 ])
                 // Only display these credential fields during record creation.
                 ->visibleOn('create'),

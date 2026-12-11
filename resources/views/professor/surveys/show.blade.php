@@ -4,10 +4,10 @@
         <a class="survey-back" href="{{ route('professor.surveys.index') }}">Back to survey feed</a>
         <article class="panel survey-detail-card">
             <div class="survey-detail-author">
-                <span class="feed-author-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($survey->creator->name, 0, 1)) }}</span>
+                <span class="feed-author-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($survey->creator?->name ?? 'Unknown creator', 0, 1)) }}</span>
                 <div>
                     <p class="eyebrow">Published survey</p>
-                    <p class="survey-detail-creator">{{ $survey->creator->name }}</p>
+                    <p class="survey-detail-creator">{{ $survey->creator?->name ?? 'Unknown creator' }}</p>
                 </div>
                 @if ($survey->is_demo)
                     <span class="sample-badge">Sample</span>

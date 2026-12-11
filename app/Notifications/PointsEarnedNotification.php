@@ -23,7 +23,7 @@ class PointsEarnedNotification extends Notification
     {
         return [
             'title' => 'Points earned',
-            'message' => "You earned 1 point for answering {$this->surveyTitle}.",
+            'message' => "You earned 1 pt for answering {$this->surveyTitle}.",
             'type' => 'points_earned',
             'url' => route('inbox.wallet', absolute: false),
         ];

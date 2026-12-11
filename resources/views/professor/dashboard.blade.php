@@ -45,12 +45,12 @@
                         <p class="meta">
                             {{ $transaction->user?->student_id ?? 'Student ID unavailable' }}
                             <span aria-hidden="true">·</span> {{ $transaction->user?->program ?? 'Program unavailable' }}
-                            @if ($transaction->user?->year_level)<span aria-hidden="true">·</span> Year {{ $transaction->user->year_level }}@endif
+                            @if ($transaction->user?->year_level)<span aria-hidden="true">·</span> Year {{ $transaction->user?->year_level }}@endif
                         </p>
                     </div>
                 </div>
                 <div class="redemption-detail">
-                    <span class="redemption-points">{{ number_format(abs($transaction->amount)) }} <small>pts</small></span>
+                    <span class="redemption-points">{{ number_format(abs($transaction->amount)) }} <small>{{ \Illuminate\Support\Str::plural('pt', abs((int) $transaction->amount)) }}</small></span>
                     <span class="meta">{{ $transaction->created_at?->timezone('Asia/Manila')->format('M j, Y · g:i A') }} PHT</span>
                 </div>
                 <div class="redemption-status">
@@ -64,7 +64,7 @@
                         <form method="POST" action="{{ route('professor.redemptions.verify', $transaction) }}">
                             @csrf
                             <button class="icon-button icon-button-primary" type="submit" title="Verify redemption"
-                                aria-label="Verify redemption for {{ $transaction->user?->name ?? 'student' }} ({{ abs($transaction->amount) }} points)">
+                                aria-label="Verify redemption for {{ $transaction->user?->name ?? 'student' }} ({{ abs($transaction->amount) }} {{ \Illuminate\Support\Str::plural('pt', abs((int) $transaction->amount)) }})">
                                 <x-ui-icon name="check" class="icon" />
                             </button>
                         </form>

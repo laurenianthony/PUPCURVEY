@@ -45,7 +45,7 @@
     @if ($user->role !== 'professor')
         <a class="sidebar-wallet" href="{{ route('inbox.wallet') }}" title="Available points: {{ number_format($currentWalletBalance ?? $user->wallet_balance) }}">
             <span class="sidebar-wallet-icon"><x-ui-icon name="wallet" class="icon" /></span>
-            <span class="sidebar-wallet-copy"><small>Available points</small><strong>{{ number_format($currentWalletBalance ?? $user->wallet_balance) }} pts</strong></span>
+            <span class="sidebar-wallet-copy"><small>Available points</small><strong>{{ number_format($currentWalletBalance ?? $user->wallet_balance) }} {{ \Illuminate\Support\Str::plural('pt', abs((int) ($currentWalletBalance ?? $user->wallet_balance))) }}</strong></span>
             <span class="sidebar-wallet-arrow" aria-hidden="true">›</span>
         </a>
     @endif

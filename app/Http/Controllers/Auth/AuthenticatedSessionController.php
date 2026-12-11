@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -28,11 +29,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
         $user = $request->user();
-        $message = $user->last_login_at
+        $hasLastLoginAt = Schema::hasColumn('users', 'last_login_at');
+        $message = $hasLastLoginAt && $user->last_login_at
             ? 'Welcome back, '.$user->name.'! Good to see you again.'
             : 'Welcome, '.$user->name.'!';
 
-        $user->forceFill(['last_login_at' => now()])->save();
+        if ($hasLastLoginAt) {
+            $user->forceFill(['last_login_at' => now()])->save();
+        }
 
         if ($user->role === 'professor') {
             return redirect()->route('professor.dashboard')

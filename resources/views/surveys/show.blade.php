@@ -19,7 +19,7 @@
         <div class="page-head">
             <a class="survey-back" href="{{ route('surveys.index') }}">Back to feed</a>
             <h1>{{ $survey->title }}</h1>
-            <p class="muted">By {{ $survey->creator->name }}</p>
+            <p class="muted">By {{ $survey->creator?->name ?? 'Unknown creator' }}</p>
             @if ($survey->description)<p>{{ $survey->description }}</p>@endif
             <p class="survey-identity">{{ $survey->collect_respondent_info
                 ? 'Identified response · The creator can see your name, student ID, program, and year.'

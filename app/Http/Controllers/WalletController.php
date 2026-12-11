@@ -40,8 +40,10 @@ class WalletController extends Controller
             'points' => ['required', 'integer', 'min:1'],
         ]);
 
+        $pointsLabel = (int) $request->points === 1 ? 'pt' : 'pts';
+
         // Process the redemption within a database transaction to ensure data integrity.
-        $professor = DB::transaction(function () use ($request, $user) {
+        $professor = DB::transaction(function () use ($request, $user, $pointsLabel) {
             // Lock the user row to prevent concurrent balance modifications.
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
@@ -70,14 +72,14 @@ class WalletController extends Controller
             // Notify the student that their redemption was successful.
             $lockedUser->notify(new PointsRedeemedNotification(
                 title: 'Points redeemed',
-                message: "You redeemed {$request->points} pt(s) for {$professor->name}.",
+                message: "You redeemed {$request->points} {$pointsLabel} for {$professor->name}.",
                 url: route('inbox.wallet', absolute: false),
             ));
 
             // Notify the professor that they have a new redemption to verify.
             $professor->user?->notify(new PointsRedeemedNotification(
                 title: 'New points redemption',
-                message: "{$lockedUser->name} redeemed {$request->points} pt(s) with you.",
+                message: "{$lockedUser->name} redeemed {$request->points} {$pointsLabel} with you.",
                 url: route('professor.dashboard', absolute: false),
             ));
 

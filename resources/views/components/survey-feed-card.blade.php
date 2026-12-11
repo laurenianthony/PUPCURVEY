@@ -1,5 +1,6 @@
 @props(['survey', 'href' => null, 'showReward' => true, 'answered' => false])
 @php($elementClass = 'feed-card'.($answered ? ' is-answered' : ''))
+@php($creatorName = $survey->creator?->name ?? 'Unknown creator')
 
 @if ($href)
 <a class="{{ $elementClass }}" href="{{ $href }}">
@@ -8,9 +9,9 @@
         @endif
         <div class="feed-card-body">
             <div class="feed-author">
-                <span class="feed-author-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($survey->creator->name, 0, 1)) }}</span>
+                <span class="feed-author-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($creatorName, 0, 1)) }}</span>
                 <span class="feed-author-copy">
-                    <strong>{{ $survey->creator->name }}</strong>
+                    <strong>{{ $creatorName }}</strong>
                     <span>Research survey · {{ $survey->created_at?->timezone('Asia/Manila')->diffForHumans() }}</span>
                 </span>
                 @if ($survey->is_demo)
