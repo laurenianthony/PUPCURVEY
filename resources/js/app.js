@@ -64,10 +64,9 @@ const notificationWorkspace = document.querySelector('[data-notification-user]')
 if (notificationWorkspace) {
     const appKey = import.meta.env.VITE_REVERB_APP_KEY;
 
-    // Ensure the Reverb app key is configured before attempting to connect.
-    if (!appKey) {
-        console.error('Live notifications are not configured. Set the VITE_REVERB_APP_KEY environment variable.');
-    } else {
+    // Skip Reverb entirely when the client build has no public app key.
+    if (appKey) {
+      try {
         window.Pusher = Pusher;
         const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'https';
 
@@ -110,6 +109,12 @@ if (notificationWorkspace) {
                 detail: 'Live notifications are temporarily unavailable. Refresh the page to retry.',
             }));
         });
+      } catch (error) {
+        console.error('Live notification initialization failed.', error);
+        window.dispatchEvent(new CustomEvent('pupcurvey-live-status', {
+            detail: 'Live notifications are temporarily unavailable. Refresh the page to retry.',
+        }));
+      }
     }
 }
 

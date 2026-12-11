@@ -403,20 +403,36 @@ class MockDataSeeder extends Seeder
                 'wallet_balance' => 0,
             ], showCredentials: true);
 
-            $professor = Professor::firstOrCreate(
-                ['name' => $attributes['name']],
-                ['user_id' => $user->id, 'is_active' => true],
-            );
+            $professor = Professor::query()
+                ->where('name', $attributes['name'])
+                ->first();
+            $existingUserProfile = Professor::query()
+                ->where('user_id', $user->id)
+                ->first();
 
-            // Validate that the professor and user records are correctly linked.
-            if (($professor->user_id && $professor->user_id !== $user->id)
-                || ($user->professor && $user->professor->id !== $professor->id)
-            ) {
-                throw new RuntimeException("The seeded professor account for {$attributes['name']} is linked to a different profile.");
+            if ($professor?->user_id && $professor->user_id !== $user->id) {
+                $linkedUser = User::find($professor->user_id);
+
+                if (! $linkedUser?->is_demo || $linkedUser->role !== 'professor') {
+                    throw new RuntimeException("The professor name {$attributes['name']} is assigned to a non-demo account.");
+                }
             }
 
-            // Ensure the professor record is properly linked to the user and active.
+            // Reuse the seeded account's existing profile so reruns repair old mismatched links.
+            $professor ??= $existingUserProfile;
+
+            if (! $professor) {
+                $professor = new Professor(['name' => $attributes['name']]);
+            }
+
+            if ($existingUserProfile && $existingUserProfile->isNot($professor)) {
+                $existingUserProfile->user_id = null;
+                $existingUserProfile->save();
+            }
+
+            // Keep the canonical demo profile linked and active without deleting ledger history.
             $professor->forceFill([
+                'name' => $attributes['name'],
                 'user_id' => $user->id,
                 'is_active' => true,
             ])->save();
