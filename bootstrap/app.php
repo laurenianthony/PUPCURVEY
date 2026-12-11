@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Trust Render's reverse proxy headers for HTTPS and client IPs.
+        $middleware->trustProxies(at: '*');
+
         // Register custom route middleware aliases for access control.
         $middleware->alias([
             'active.student' => \App\Http\Middleware\EnsureUserIsActive::class,

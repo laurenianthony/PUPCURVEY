@@ -10,6 +10,7 @@ use App\Policies\UserPolicy;
 use Filament\Http\Responses\Auth\Contracts\LogoutResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
@@ -30,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Force HTTPS asset and route URLs in production (Render SSL termination).
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Register the policies for User and Survey models.
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Survey::class, SurveyPolicy::class);
