@@ -21,7 +21,7 @@ class WalletController extends Controller
         $user = $request->user();
 
         // Fetch only active professors sorted alphabetically for the redemption dropdown.
-        $professors = Professor::where('is_active', true)->orderBy('name')->get();
+        $professors = Professor::whereRaw('is_active IS TRUE')->orderBy('name')->get();
 
         // Retrieve the user's wallet transactions with professor details, paginated by 15.
         $transactions = $user->walletTransactions()->with('professor')->latest()->paginate(15);
