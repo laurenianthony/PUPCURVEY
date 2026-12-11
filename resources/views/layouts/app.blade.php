@@ -19,6 +19,7 @@
         @include('layouts.navigation')
         <div class="workspace-content">
             <header class="workspace-topbar">
+                <div class="workspace-topbar-leading">
                 <button class="sidebar-toggle mobile-sidebar-toggle" type="button"
                     aria-controls="workspace-sidebar" :aria-expanded="String(sidebarOpen)"
                     :aria-label="sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'"
@@ -26,6 +27,10 @@
                     <x-ui-icon name="menu" class="icon" x-show="!sidebarOpen" />
                     <x-ui-icon name="close" class="icon" x-show="sidebarOpen" />
                 </button>
+                <a class="workspace-mobile-brand" href="{{ auth()->user()->role === 'professor' ? route('professor.dashboard') : route('surveys.index') }}" aria-label="PUPCurvey workspace">
+                    <x-brand />
+                </a>
+                </div>
 
                 <div class="workspace-topbar-actions">
                     <!-- Notification bell link - golden accent applied when user role is admin -->

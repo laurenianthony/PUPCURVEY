@@ -102,20 +102,29 @@ class ProfessorDashboardController extends Controller
         // Ensure the transaction is of the redemption type.
         abort_unless($transaction->type === 'prof_redemption', 404);
 
-        // Mark the transaction as verified with the current timestamp.
-        $wasVerified = $transaction->verified_at !== null;
-        $transaction->forceFill(['verified_at' => now()])->save();
+        // Lock the redemption row so repeated or concurrent verification requests notify only once.
+        $newlyVerified = DB::transaction(function () use ($transaction, $professor): bool {
+            $lockedTransaction = WalletTransaction::whereKey($transaction->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (! $wasVerified) {
-            $points = abs((int) $transaction->amount);
+            if ($lockedTransaction->verified_at !== null) {
+                return false;
+            }
+
+            $lockedTransaction->forceFill(['verified_at' => now()])->save();
+
+            $points = abs((int) $lockedTransaction->amount);
             $pointsLabel = $points === 1 ? 'pt' : 'pts';
 
-            $transaction->user?->notify(new PointsRedeemedNotification(
+            $lockedTransaction->user?->notify(new PointsRedeemedNotification(
                 title: 'Points redeemed',
                 message: "Your {$points} {$pointsLabel} redemption with {$professor->name} was verified.",
                 url: route('inbox.wallet', absolute: false),
             ));
-        }
+
+            return true;
+        });
 
         // Redirect back to the previous page.
         return back();
