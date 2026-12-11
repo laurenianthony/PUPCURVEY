@@ -47,7 +47,7 @@ class InboxController extends Controller
         if (($filters['state'] ?? 'all') === 'open') {
             // Retrieve surveys that are approved, not closed, before their deadline, and under their quota.
             $query->where('status', 'approved')
-                ->where('is_closed', false)
+                ->whereRaw('is_closed IS FALSE')
                 ->where(fn(Builder $query) => $query
                     ->whereNull('deadline_at')
                     ->orWhere('deadline_at', '>', $now))
@@ -57,7 +57,7 @@ class InboxController extends Controller
         } elseif (($filters['state'] ?? 'all') === 'closed') {
             // Retrieve surveys that have been manually closed or have passed their deadline.
             $query->where(function (Builder $query) use ($now): void {
-                $query->where('is_closed', true)
+                $query->whereRaw('is_closed IS TRUE')
                     ->orWhere('deadline_at', '<=', $now);
             })
                 ->where(fn(Builder $query) => $query

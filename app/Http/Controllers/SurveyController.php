@@ -56,7 +56,7 @@ class SurveyController extends Controller
 
         // Count surveys that are currently open and available to the user.
         $availableSurveyCount = (clone $query)
-            ->where('is_closed', false)
+            ->whereRaw('is_closed IS FALSE')
             ->where(fn(Builder $query) => $query
                 ->whereNull('deadline_at')
                 ->orWhere('deadline_at', '>', now()))
@@ -118,7 +118,7 @@ class SurveyController extends Controller
         $now = now();
         $availability = $filters['availability'] ?? 'open';
         if ($availability === 'open') {
-            $query->where('is_closed', false)
+            $query->whereRaw('is_closed IS FALSE')
                 ->where(fn(Builder $query) => $query
                     ->whereNull('deadline_at')
                     ->orWhere('deadline_at', '>', $now))
@@ -127,7 +127,7 @@ class SurveyController extends Controller
                     ->orWhereRaw('(SELECT COUNT(*) FROM responses WHERE responses.survey_id = surveys.id) < surveys.target_respondents'));
         } elseif ($availability === 'closed') {
             $query->where(function (Builder $query) use ($now): void {
-                $query->where('is_closed', true)
+                $query->whereRaw('is_closed IS TRUE')
                     ->orWhere('deadline_at', '<=', $now)
                     ->orWhere(function (Builder $query): void {
                         $query->whereNotNull('target_respondents')
@@ -199,7 +199,7 @@ class SurveyController extends Controller
                 ->where('status', 'pending_review')
                 ->orWhere(fn($subquery) => $subquery
                     ->where('status', 'approved')
-                    ->where('is_closed', false)))
+                    ->whereRaw('is_closed IS FALSE')))
             ->count();
 
         if ($activeCount >= 2) {
@@ -218,7 +218,7 @@ class SurveyController extends Controller
                 ->where('status', 'pending_review')
                 ->orWhere(fn($subquery) => $subquery
                     ->where('status', 'approved')
-                    ->where('is_closed', false)))
+                    ->whereRaw('is_closed IS FALSE')))
             ->count();
 
         if ($activeCount >= 2) {
